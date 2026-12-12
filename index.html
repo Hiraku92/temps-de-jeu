@@ -18,6 +18,7 @@
   --r:20px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100vh;background:
   radial-gradient(900px 500px at 10% -10%,rgba(143,125,255,.25),transparent 60%),
@@ -222,7 +223,7 @@ function dessiner() {
     <div class="onglets">${[["7", "7 jours"], ["30", "30 jours"], ["s", "Semaines"]].map(([k, l]) => `<button data-p="${k}" class="${k === periode ? "actif" : ""}">${l}</button>`).join("")}</div></div>
   <div class="carte" style="margin-top:12px;padding-bottom:12px"><div class="graph" id="graph"></div><div class="info-graph" id="infoGraph"></div></div>`;
 
-  const enCours = jeux.filter(j => j.secondes >= 60 || j.parties).sort((a, b) => (b.derniere || "").localeCompare(a.derniere || "") || b.secondes - a.secondes);
+  const enCours = jeux.filter(j => j.secondes >= 300 || j.termine).sort((a, b) => (b.derniere || "").localeCompare(a.derniere || "") || b.secondes - a.secondes);
   h += `<h2>Mes jeux</h2><div class="jeux">${enCours.map(carteJeu).join("") || '<div class="vide">Aucune partie pour l\'instant.</div>'}</div>`;
 
   const fins = jeux.filter(j => j.termine).sort((a, b) => b.termine.localeCompare(a.termine));
@@ -235,7 +236,7 @@ function dessiner() {
     <div class="heures">${heures.map((v, i) => `<i title="${i} h" style="opacity:${(0.12 + 0.88 * v / maxH).toFixed(2)}"></i>`).join("")}</div>
     <div class="echelle"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div></div>`;
 
-  const recentes = sessions.slice(-12).reverse();
+  const recentes = sessions.filter(s => s.fin - s.debut >= 180000).slice(-12).reverse();
   h += `<h2>Dernières parties</h2><div class="carte sessions">${recentes.map(s => {
       const j = parCle[s.cle.toLowerCase()];
       return `<div class="s"><span>${esc(j?.titre || s.cle)}</span><span>${s.debut.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"})} · ${duree((s.fin - s.debut) / 1000)}</span></div>`;
