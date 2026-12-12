@@ -13,81 +13,140 @@
 <title>Temps de jeu</title>
 <style>
 :root{
-  --fond:#0b0c14; --carte:rgba(255,255,255,.055); --carte2:rgba(255,255,255,.09); --bord:rgba(255,255,255,.08);
-  --texte:#f2f3f8; --doux:#a3a7ba; --pale:#6d7186; --accent:#8f7dff; --accent2:#5cc8ff; --vert:#3ddc6e;
-  --r:20px;
+  --fond:#0b0c14; --surface:#14151f; --carte:rgba(255,255,255,.055); --carte2:rgba(255,255,255,.09); --bord:rgba(255,255,255,.08);
+  --texte:#f2f3f8; --doux:#a3a7ba; --pale:#7a7e93; --accent:#8f7dff; --accent2:#5cc8ff; --vert:#3ddc6e; --autres:#5d6172;
+  --r:20px; --barre-onglets:64px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100vh;background:
-  radial-gradient(900px 500px at 10% -10%,rgba(143,125,255,.25),transparent 60%),
-  radial-gradient(700px 500px at 110% 10%,rgba(92,200,255,.14),transparent 60%),var(--fond);background-attachment:fixed}
-.page{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px)}
-h1{font-size:30px;letter-spacing:-.02em;margin:6px 0 2px}
-h2{font-size:19px;margin:28px 2px 12px;letter-spacing:-.01em}
+  radial-gradient(900px 500px at 10% -10%,rgba(143,125,255,.22),transparent 60%),
+  radial-gradient(700px 500px at 110% 10%,rgba(92,200,255,.12),transparent 60%),var(--fond);background-attachment:fixed}
+.page{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + var(--barre-onglets) + 34px)}
+h1{font-size:32px;letter-spacing:-.02em;margin:4px 0 2px}
+h2{font-size:20px;margin:26px 2px 12px;letter-spacing:-.01em}
 .sous{color:var(--doux);font-size:14px}
 .ligne{display:flex;align-items:center;justify-content:space-between;gap:12px}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 .pastille{background:var(--carte2);border:1px solid var(--bord);border-radius:999px;padding:7px 13px;font-size:14px;color:var(--doux)}
-.carte{background:var(--carte);border:1px solid var(--bord);border-radius:var(--r);padding:16px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:var(--r);padding:16px}
+.vide{color:var(--doux);font-size:14px;padding:6px 2px}
+.pied{color:var(--pale);font-size:12px;text-align:center;margin-top:28px}
 /* Verrou */
 #verrou{min-height:88vh;display:flex;flex-direction:column;justify-content:center;gap:18px}
 #verrou .logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:30px;box-shadow:0 12px 40px rgba(143,125,255,.4)}
-input[type=password]{width:100%;font:inherit;font-size:18px;color:var(--texte);background:var(--carte2);border:1px solid var(--bord);border-radius:14px;padding:15px 16px;outline:none}
-input[type=password]:focus{border-color:var(--accent)}
+input[type=password],input[type=search]{width:100%;font:inherit;font-size:17px;color:var(--texte);background:var(--carte2);border:1px solid var(--bord);border-radius:14px;padding:13px 16px;outline:none;-webkit-appearance:none}
+input:focus{border-color:var(--accent)}
 .bouton{width:100%;background:linear-gradient(135deg,var(--accent),#6f63e8);border-radius:14px;padding:15px;font-weight:600;font-size:17px}
 .case{display:flex;gap:10px;align-items:center;color:var(--doux);font-size:15px}
 .erreur{color:#ff7b8a;font-size:14px;min-height:20px}
-/* Tuiles */
-.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
-.tuile{padding:14px 15px}
-.tuile .val{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
-.tuile .lib{font-size:13px;color:var(--doux)}
-.tuile .delta{font-size:12px;color:var(--pale);margin-top:2px}
-.tuile.grande{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;
-  background:linear-gradient(135deg,rgba(143,125,255,.28),rgba(92,200,255,.12));border-color:rgba(143,125,255,.35)}
-.tuile.grande .val{font-size:34px}
-.flamme{font-size:34px}
-/* Graphique */
-.onglets{display:flex;gap:6px;background:var(--carte);border:1px solid var(--bord);border-radius:12px;padding:3px}
-.onglets button{padding:6px 11px;border-radius:9px;font-size:13px;color:var(--doux)}
-.onglets button.actif{background:var(--carte2);color:var(--texte)}
-.graph{position:relative;height:170px;margin-top:14px;display:flex;align-items:flex-end;gap:3px}
-.barre{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
-.barre i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--accent),rgba(143,125,255,.35));min-height:2px;transition:height .5s cubic-bezier(.2,.8,.2,1)}
-.barre.vide i{background:rgba(255,255,255,.08)}
-.barre.auj i{background:linear-gradient(180deg,var(--accent2),rgba(92,200,255,.4))}
-.barre b{position:absolute;bottom:-20px;font-size:10px;font-weight:500;color:var(--pale);white-space:nowrap}
-.barre.choisie i{outline:2px solid #fff;outline-offset:1px}
-.info-graph{margin-top:30px;font-size:14px;color:var(--doux);min-height:20px}
-.moyenne{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.25);pointer-events:none}
-.moyenne span{position:absolute;right:0;top:-17px;font-size:10px;color:var(--doux)}
-/* Jeux */
-.jeux{display:flex;flex-direction:column;gap:10px}
+/* Barre d'onglets (en bas, comme une app iOS) */
+.onglets-bas{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;
+  background:rgba(14,15,24,.82);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);
+  border-top:1px solid var(--bord);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px)}
+.onglets-bas div{display:flex;width:100%;max-width:480px}
+.onglets-bas button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--pale);padding:4px 0}
+.onglets-bas button svg{width:26px;height:26px}
+.onglets-bas button.actif{color:var(--accent2)}
+/* Sélecteur segmenté */
+.segments{display:flex;background:var(--carte);border:1px solid var(--bord);border-radius:11px;padding:3px;gap:3px}
+.segments button{flex:1;padding:7px 10px;border-radius:8px;font-size:14px;color:var(--doux);white-space:nowrap}
+.segments button.actif{background:var(--carte2);color:var(--texte);font-weight:600}
+/* Activité */
+.periode{display:flex;align-items:center;justify-content:space-between;margin:16px 0 6px}
+.periode .fleche{width:40px;height:40px;border-radius:50%;background:var(--carte);border:1px solid var(--bord);font-size:20px;color:var(--doux)}
+.periode .fleche:disabled{opacity:.3}
+.periode .nom{font-weight:600;font-size:16px;text-align:center}
+.total{font-size:40px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:6px}
+.delta{font-size:13px;color:var(--pale)}
+.graph{position:relative;height:180px;margin-top:16px;display:flex;align-items:flex-end;gap:6px;padding-bottom:22px}
+.graph.heures{gap:2px}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative;border-radius:5px}
+.col .pile{display:flex;flex-direction:column-reverse;gap:2px;width:100%;transition:opacity .2s}
+.col .pile i{display:block;width:100%;min-height:2px}
+.col .pile i:last-child{border-radius:4px 4px 0 0}
+.col.vide .pile i{background:rgba(255,255,255,.07)!important}
+.col b{position:absolute;bottom:-22px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:500;color:var(--pale);white-space:nowrap}
+.col.choisie b{color:var(--texte);font-weight:700}
+.graph.choix .col:not(.choisie) .pile{opacity:.35}
+.moyenne{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.28);pointer-events:none}
+.moyenne span{position:absolute;right:0;top:-17px;font-size:11px;color:var(--doux)}
+.legende{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:13px;color:var(--doux)}
+.legende span{display:flex;align-items:center;gap:6px}
+.legende i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.info{margin-top:12px;font-size:14px;color:var(--doux);min-height:20px}
+.mini-tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.mini-tuiles .carte{padding:11px 12px}
+.mini-tuiles .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.mini-tuiles .l{font-size:12px;color:var(--doux)}
+/* Liste de jeux */
+.jeux{display:flex;flex-direction:column;gap:8px}
 .jeu{display:flex;gap:13px;align-items:center;padding:10px;text-align:left;width:100%}
-.jaq{width:58px;height:78px;border-radius:10px;background:var(--carte2) center/cover;flex:none;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.jaq{width:52px;height:70px;border-radius:9px;background:var(--carte2) center/cover;flex:none;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 .jaq .ok{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;background:#18843c;border:2px solid #fff;display:grid;place-items:center;font-size:12px;font-weight:800}
 .jeu .nom{font-weight:600;font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .jeu .meta{font-size:13px;color:var(--doux);margin-top:3px}
 .jeu .corps{flex:1;min-width:0}
+.jeu .t{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.jeu .t small{display:block;font-weight:500;font-size:12px;color:var(--pale)}
 .prog{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
 .prog i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
-.jeu .temps{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.jeu .temps small{display:block;font-weight:500;font-size:12px;color:var(--pale)}
+.puce{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:0}
+.parties .p{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--bord);font-size:15px}
+.parties .p:last-child{border-bottom:0}
+.parties .p span:last-child{color:var(--doux);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Mes jeux */
+.recherche{position:sticky;top:0;z-index:3;padding:calc(env(safe-area-inset-top) + 8px) 0 10px;margin:0 -16px;padding-left:16px;padding-right:16px;
+  background:linear-gradient(var(--fond) 80%,transparent)}
+.filtres{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.filtres::-webkit-scrollbar{display:none}
+.filtres button{flex:none;padding:7px 13px;border-radius:999px;background:var(--carte);border:1px solid var(--bord);font-size:14px;color:var(--doux)}
+.filtres button.actif{background:var(--texte);color:#111;border-color:var(--texte);font-weight:600}
+/* Bilan */
+.annees{display:flex;gap:8px;margin-top:12px}
+.mois-bande{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 4px;scrollbar-width:none}
+.mois-bande::-webkit-scrollbar{display:none}
+.mois-bande button{flex:none;padding:7px 12px;border-radius:999px;background:var(--carte);border:1px solid var(--bord);font-size:14px;color:var(--doux)}
+.mois-bande button.actif{background:var(--texte);color:#111;font-weight:600;border-color:var(--texte)}
+.mois-bande button:disabled{opacity:.35}
+.heros-bilan{margin-top:16px;border-radius:26px;padding:22px 20px;position:relative;overflow:hidden;
+  background:linear-gradient(140deg,#5b3df5 0%,#8f2fd0 45%,#e2477f 100%);box-shadow:0 20px 50px rgba(120,60,240,.35)}
+.heros-bilan .sur{font-size:14px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.06em}
+.heros-bilan .gros{font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:8px;font-variant-numeric:tabular-nums}
+.heros-bilan .de{font-size:17px;opacity:.9;margin-top:4px}
+.heros-bilan .stats{display:flex;gap:22px;margin-top:18px}
+.heros-bilan .stats b{display:block;font-size:22px}
+.heros-bilan .stats span{font-size:13px;opacity:.8}
+.jeu-star{margin-top:12px;border-radius:24px;overflow:hidden;position:relative;min-height:210px;background:#222 center/cover;display:flex;align-items:flex-end;text-align:left;width:100%}
+.jeu-star:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 20%,rgba(0,0,0,.85))}
+.jeu-star .c{position:relative;padding:18px}
+.jeu-star .sur{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#ffd36b}
+.jeu-star .n{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-top:4px;line-height:1.15}
+.jeu-star .d{font-size:15px;color:#e6e7ef;margin-top:4px}
+.top{counter-reset:rang}
+.top .jeu .rang{width:22px;font-weight:800;font-size:18px;color:var(--pale);text-align:center;flex:none}
+.faits{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fait{padding:14px 15px}
+.fait .e{font-size:22px}
+.fait .v{font-size:21px;font-weight:700;margin-top:6px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.fait .l{font-size:13px;color:var(--doux);margin-top:2px;line-height:1.3}
 .termines{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
 .termine{text-align:left}
 .termine .jaq{width:100%;height:auto;aspect-ratio:3/4}
 .termine .t{font-size:13px;font-weight:600;margin-top:7px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .termine .d{font-size:12px;color:var(--vert)}
-/* Heures */
-.heures{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:12px}
-.heures i{height:36px;border-radius:4px;background:var(--accent)}
-.echelle{display:flex;justify-content:space-between;font-size:10px;color:var(--pale);margin-top:5px}
-/* Sessions */
-.sessions .s{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--bord);font-size:15px}
-.sessions .s:last-child{border-bottom:0}
-.sessions .s span:last-child{color:var(--doux);white-space:nowrap;font-variant-numeric:tabular-nums}
+.calendrier{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.calendrier .j{aspect-ratio:1;border-radius:7px;background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:12px;color:var(--pale);position:relative}
+.calendrier .j.n{background:none}
+.calendrier .tete{font-size:11px;color:var(--pale);text-align:center}
+.mois-liste .m{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--bord);width:100%;text-align:left}
+.mois-liste .m:last-child{border-bottom:0}
+.mois-liste .m .nm{width:74px;font-weight:600;text-transform:capitalize}
+.mois-liste .m .barre{flex:1;height:8px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}
+.mois-liste .m .barre i{display:block;height:100%;background:var(--accent);border-radius:5px}
+.mois-liste .m .h{width:62px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mois-liste .m .q{font-size:12px;color:var(--doux);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Fiche */
 #fiche{position:fixed;inset:0;z-index:10;background:rgba(5,6,10,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-end}
 #fiche.ouverte{display:flex}
@@ -98,10 +157,22 @@ input[type=password]:focus{border-color:var(--accent)}
 .heros .fermer{position:absolute;right:14px;top:14px;z-index:2;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.5);font-size:18px}
 .feuille .contenu{padding:0 18px calc(env(safe-area-inset-bottom) + 24px);margin-top:-46px;position:relative;z-index:1}
 .feuille h3{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
-.badge{display:inline-flex;gap:6px;align-items:center;background:rgba(61,220,110,.15);color:var(--vert);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600}
-.vide{color:var(--doux);font-size:14px;padding:6px 2px}
-.pied{color:var(--pale);font-size:12px;text-align:center;margin-top:30px}
-@media (min-width:600px){.tuiles{grid-template-columns:repeat(4,1fr)}.tuile.grande{grid-column:span 4}}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.tuile{padding:13px 14px}
+.tuile .val{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.tuile .lib{font-size:13px;color:var(--doux)}
+.tuile .delta{font-size:12px;color:var(--pale);margin-top:2px}
+.btn-fini{width:100%;margin-top:16px;border-radius:14px;padding:14px;font-weight:700;font-size:16px;background:linear-gradient(135deg,#1f9d4c,#17803c)}
+.btn-fini.deja{background:var(--carte2);border:1px solid var(--bord);color:var(--vert);font-weight:600}
+.attente{font-size:13px;color:#ffcf6b;margin-top:8px;text-align:center}
+.mois-jeu{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:10px}
+.mois-jeu div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:10px;color:var(--pale)}
+.mois-jeu i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--accent);min-height:2px;margin-bottom:4px}
+/* Message furtif */
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + var(--barre-onglets) + 22px);transform:translate(-50%,20px);opacity:0;z-index:20;
+  background:rgba(30,31,44,.95);border:1px solid var(--bord);border-radius:14px;padding:11px 16px;font-size:14px;max-width:88vw;text-align:center;transition:.25s;pointer-events:none}
+#toast.vu{opacity:1;transform:translate(-50%,0)}
+@media (min-width:600px){.faits{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -119,14 +190,29 @@ input[type=password]:focus{border-color:var(--accent)}
   </section>
   <main id="tableau" hidden></main>
 </div>
+<nav class="onglets-bas" id="ongletsBas" hidden><div>
+  <button data-o="activite"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1.5"/><rect x="10" y="6" width="4" height="15" rx="1.5"/><rect x="17" y="9" width="4" height="12" rx="1.5"/></svg>Activité</button>
+  <button data-o="jeux"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Mes jeux</button>
+  <button data-o="bilan"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.2 6.8.7-5.1 4.6 1.5 6.7L12 16.8 5.9 20.2l1.5-6.7L2.3 8.9l6.8-.7z"/></svg>Bilan</button>
+</div></nav>
 <div id="fiche"><div class="feuille" id="feuille"></div></div>
+<div id="toast"></div>
 <script>
 "use strict";
-const CLE_MDP = "temps-de-jeu-mdp";
-const $ = s => document.querySelector(s);
+const CLE_MDP = "temps-de-jeu-mdp", CLE_ATTENTE = "temps-de-jeu-attente";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let D = null, jeux = [], parCle = {}, periode = "7";
+const fr = (d, o) => d.toLocaleDateString("fr-FR", o);
+const maj1 = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+// Teintes par jeu (palette catégorielle validée sur le fond sombre) : fixées par jeu (ordre du temps total), jamais
+// recalculées selon la vue ; au-delà de 7 jeux, « Autres » en gris.
+const TEINTES = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef"];
+let D = null, jeux = [], parCle = {}, sessions = [], couleur = {};
+let onglet = localStorage.getItem("tdj-onglet") || "activite";
+const A = {mode: "semaine", ref: null, jour: null};          // activité : semaine (lundi) ou jour, jour choisi
+const J = {q: "", filtre: "tous", tri: "recent"};             // mes jeux
+const B = {annee: new Date().getFullYear(), mois: null};     // bilan
 
 async function dechiffrer(mdp) {
   const r = await fetch("donnees.json?t=" + Date.now(), {cache: "no-store"});
@@ -138,16 +224,15 @@ async function dechiffrer(mdp) {
   const clair = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(e.iv)}, cle, b64(e.donnees));
   return JSON.parse(new TextDecoder().decode(clair));
 }
-
 async function ouvrir(mdp, memoriser) {
   try {
     D = await dechiffrer(mdp);
     if (memoriser) localStorage.setItem(CLE_MDP, mdp);
-    $("#verrou").hidden = true; $("#tableau").hidden = false;
-    preparer(); dessiner();
+    $("#verrou").hidden = true; $("#tableau").hidden = false; $("#ongletsBas").hidden = false;
+    preparer(); afficher(); envoyerAttente();
   } catch (e) {
     localStorage.removeItem(CLE_MDP);
-    $("#verrou").hidden = false; $("#tableau").hidden = true;
+    $("#verrou").hidden = false; $("#tableau").hidden = true; $("#ongletsBas").hidden = true;
     $("#erreur").textContent = e.name === "OperationError" ? "Mot de passe incorrect." : e.message;
   }
 }
@@ -156,7 +241,9 @@ $("#formulaire").addEventListener("submit", ev => { ev.preventDefault(); $("#err
 // ---------- Calculs ----------
 const jourCle = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const debutJour = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const lundi = d => { const x = debutJour(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const plusJours = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const lundi = d => plusJours(debutJour(d), -((d.getDay() + 6) % 7));
+const dateLocale = s => { const [y, m, j] = s.slice(0, 10).split("-").map(Number); return new Date(y, m - 1, j); };
 function duree(sec, court) {
   sec = Math.max(0, Math.round(sec));
   const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
@@ -164,170 +251,372 @@ function duree(sec, court) {
   if (court || m === 0) return h + " h" + (m && !court ? " " + m : "");
   return h + " h " + String(m).padStart(2, "0");
 }
-const jours = {}, heures = new Array(24).fill(0);
-let sessions = [];
+const heuresCourt = sec => sec >= 36000 ? Math.round(sec / 3600) + " h" : duree(sec, false);
+const jours = {};   // "aaaa-mm-jj" -> {sec, jeux:{cle:sec}, h:[24 × {cle:sec}]}
+function jourDe(k) { return jours[k] ??= {sec: 0, jeux: {}, h: Array.from({length: 24}, () => ({}))}; }
+
 function preparer() {
-  jeux = D.jeux.slice(); parCle = {}; jeux.forEach(j => parCle[j.cle.toLowerCase()] = j);
-  sessions = D.sessions.map(s => ({cle: s.cle, debut: new Date(s.debut), fin: new Date(s.fin)})).filter(s => s.fin > s.debut);
+  jeux = D.jeux.slice(); parCle = {};
+  jeux.forEach(j => { j.cle = j.cle.toLowerCase(); parCle[j.cle] = j; j.total = Math.max(j.secondes || 0, j.steam || 0); });
+  appliquerAttente();
+  sessions = D.sessions.map(s => ({cle: s.cle.toLowerCase(), debut: new Date(s.debut), fin: new Date(s.fin)})).filter(s => s.fin > s.debut);
   sessions.sort((a, b) => a.debut - b.debut);
-  for (const k in jours) delete jours[k]; heures.fill(0);
+  for (const k in jours) delete jours[k];
   for (const s of sessions) {
-    // Partie à cheval sur minuit : répartie sur les deux jours ; heures de la journée à la minute près.
+    // Découpe heure par heure (une partie à cheval sur minuit compte sur les deux jours).
     let t = new Date(s.debut);
     while (t < s.fin) {
-      const finJour = debutJour(t); finJour.setDate(finJour.getDate() + 1);
-      const bout = new Date(Math.min(finJour, s.fin));
-      const k = jourCle(t);
-      (jours[k] ??= {sec: 0, jeux: {}}).sec += (bout - t) / 1000;
-      jours[k].jeux[s.cle] = (jours[k].jeux[s.cle] || 0) + (bout - t) / 1000;
+      const finH = new Date(t); finH.setMinutes(60, 0, 0);
+      const bout = new Date(Math.min(finH, s.fin)), sec = (bout - t) / 1000, j = jourDe(jourCle(t));
+      j.sec += sec; j.jeux[s.cle] = (j.jeux[s.cle] || 0) + sec; j.h[t.getHours()][s.cle] = (j.h[t.getHours()][s.cle] || 0) + sec;
       t = bout;
     }
-    for (let h = new Date(s.debut); h < s.fin; h = new Date(h.getTime() + 60000)) heures[h.getHours()] += 60;
+    s.sec = (s.fin - s.debut) / 1000;
   }
+  // Teintes : jeux classés par temps suivi total.
+  const suivi = {}; sessions.forEach(s => suivi[s.cle] = (suivi[s.cle] || 0) + s.sec);
+  couleur = {}; Object.entries(suivi).sort((a, b) => b[1] - a[1]).forEach(([c], i) => couleur[c] = TEINTES[i] || "var(--autres)");
+  jeux.forEach(j => { const ses = sessions.filter(s => s.cle === j.cle); j.premiere = ses[0]?.debut || null;
+    j.vu = [j.derniere, j.steamDernier, ses.length ? ses[ses.length - 1].fin.toISOString() : null].filter(Boolean).map(x => new Date(x)).sort((a, b) => b - a)[0] || null; });
+  if (!A.ref) A.ref = lundi(new Date());
 }
 const secJour = d => jours[jourCle(d)]?.sec || 0;
-function somme(debut, fin) { let s = 0; for (let d = new Date(debut); d < fin; d.setDate(d.getDate() + 1)) s += secJour(d); return s; }
-function serie() {
+function parJeu(debut, fin) {   // secondes par jeu sur [debut, fin[
+  const r = {};
+  for (let d = new Date(debut); d < fin; d = plusJours(d, 1)) for (const [c, s] of Object.entries(jours[jourCle(d)]?.jeux || {})) r[c] = (r[c] || 0) + s;
+  return r;
+}
+const somme = (debut, fin) => Object.values(parJeu(debut, fin)).reduce((a, b) => a + b, 0);
+function serieActuelle() {
   let n = 0, d = debutJour(new Date());
-  if (secJour(d) < 60) d.setDate(d.getDate() - 1);
-  while (secJour(d) >= 60) { n++; d.setDate(d.getDate() - 1); }
+  if (secJour(d) < 60) d = plusJours(d, -1);
+  while (secJour(d) >= 60) { n++; d = plusJours(d, -1); }
   return n;
 }
+const titre = c => parCle[c]?.titre || c;
+const teinte = c => couleur[c] || "var(--autres)";
+
+// ---------- Jeux terminés : envoi au PC, mis en attente hors de la maison ----------
+const lireAttente = () => { try { return JSON.parse(localStorage.getItem(CLE_ATTENTE) || "{}"); } catch { return {}; } };
+const ecrireAttente = a => localStorage.setItem(CLE_ATTENTE, JSON.stringify(a));
+function appliquerAttente() {
+  const a = lireAttente(); let change = false;
+  for (const [cle, v] of Object.entries(a)) {
+    const j = parCle[cle];
+    if (!j) continue;
+    // Le PC a déjà pris le changement en compte (données republiées) : plus rien à attendre.
+    if (!!j.termine === v.fini && v.envoye) { delete a[cle]; change = true; continue; }
+    j.termine = v.fini ? (j.termine || v.date) : null; j.attente = true;
+  }
+  if (change) ecrireAttente(a);
+}
+async function envoyer(cle, fini) {
+  if (!D.pc) return false;
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
+  try {
+    const r = await fetch(D.pc + "/terminer?cle=" + encodeURIComponent(cle) + "&fini=" + (fini ? "oui" : "non"), {cache: "no-store", signal: ctl.signal});
+    return r.ok;
+  } catch { return false; } finally { clearTimeout(t); }
+}
+async function envoyerAttente() {
+  const a = lireAttente(); let change = false;
+  for (const [cle, v] of Object.entries(a)) if (!v.envoye && await envoyer(cle, v.fini)) { v.envoye = true; change = true; }
+  if (change) { ecrireAttente(a); toast("Envoyé au PC ✓"); }
+}
+async function basculerFini(cle) {
+  const j = parCle[cle]; if (!j) return;
+  const fini = !j.termine, date = jourCle(new Date());
+  const a = lireAttente(); a[cle] = {fini, date, envoye: false}; ecrireAttente(a);
+  j.termine = fini ? date : null; j.attente = true;
+  if (navigator.vibrate) navigator.vibrate(fini ? [20, 40, 20] : 15);
+  fiche(cle); afficher();
+  const ok = await envoyer(cle, fini);
+  if (ok) { a[cle].envoye = true; ecrireAttente(a); toast(fini ? "Marqué terminé · le launcher est à jour ✓" : "N'est plus marqué terminé ✓"); }
+  else toast("PC injoignable : ce sera envoyé dès que tu seras à la maison");
+  if ($("#fiche").classList.contains("ouverte")) fiche(cle);
+}
+let toastT;
+function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("vu"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("vu"), 3200); }
 
 // ---------- Affichage ----------
-function dessiner() {
-  const maint = new Date(), auj = debutJour(maint), demain = new Date(auj); demain.setDate(auj.getDate() + 1);
-  const sem = lundi(maint), semAvant = new Date(sem); semAvant.setDate(sem.getDate() - 7);
-  const mois = new Date(maint.getFullYear(), maint.getMonth(), 1);
-  const total = jeux.reduce((a, j) => a + (j.secondes || 0), 0);
-  const tSem = somme(sem, demain), tSemAvant = somme(semAvant, sem);
-  const ecoule = (maint - sem) / 864e5, avantMeme = somme(semAvant, new Date(semAvant.getTime() + ecoule * 864e5));
-  const ser = serie();
-  const maj = new Date(D.maj);
-  const plusLongue = sessions.reduce((a, s) => Math.max(a, (s.fin - s.debut) / 1000), 0);
-  const moyenne = sessions.length ? sessions.reduce((a, s) => a + (s.fin - s.debut) / 1000, 0) / sessions.length : 0;
-
-  let h = `<div class="ligne"><div><h1>Temps de jeu</h1><div class="sous">Mis à jour ${maj.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})} à ${maj.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})}</div></div>
-    <button class="pastille" id="verrouiller">Verrouiller</button></div>
-  <div class="tuiles">
-    <div class="carte tuile grande"><div><div class="lib">Cette semaine</div><div class="val">${duree(tSem)}</div>
-      <div class="delta">${tSemAvant ? (tSem >= avantMeme ? "▲ " : "▼ ") + duree(Math.abs(tSem - avantMeme)) + " par rapport à la semaine dernière à ce stade" : "Première semaine suivie"}</div></div>
-      <div style="text-align:right"><div class="flamme">${ser >= 2 ? "🔥" : "🎮"}</div><div class="lib">${ser} jour${ser > 1 ? "s" : ""} d'affilée</div></div></div>
-    <div class="carte tuile"><div class="lib">Aujourd'hui</div><div class="val">${duree(secJour(auj))}</div></div>
-    <div class="carte tuile"><div class="lib">Ce mois-ci</div><div class="val">${duree(somme(mois, demain), true)}</div></div>
-    <div class="carte tuile"><div class="lib">Au total</div><div class="val">${duree(total, true)}</div><div class="delta">${jeux.filter(j => j.secondes >= 60).length} jeux lancés</div></div>
-    <div class="carte tuile"><div class="lib">Terminés</div><div class="val" style="color:var(--vert)">${jeux.filter(j => j.termine).length}</div><div class="delta">${sessions.length} parties suivies</div></div>
-  </div>
-
-  <div class="ligne" style="margin-top:28px"><h2 style="margin:0">Par jour</h2>
-    <div class="onglets">${[["7", "7 jours"], ["30", "30 jours"], ["s", "Semaines"]].map(([k, l]) => `<button data-p="${k}" class="${k === periode ? "actif" : ""}">${l}</button>`).join("")}</div></div>
-  <div class="carte" style="margin-top:12px;padding-bottom:12px"><div class="graph" id="graph"></div><div class="info-graph" id="infoGraph"></div></div>`;
-
-  const enCours = jeux.filter(j => j.secondes >= 300 || j.termine).sort((a, b) => (b.derniere || "").localeCompare(a.derniere || "") || b.secondes - a.secondes);
-  h += `<h2>Mes jeux</h2><div class="jeux">${enCours.map(carteJeu).join("") || '<div class="vide">Aucune partie pour l\'instant.</div>'}</div>`;
-
-  const fins = jeux.filter(j => j.termine).sort((a, b) => b.termine.localeCompare(a.termine));
-  if (fins.length) h += `<h2>Terminés</h2><div class="termines">${fins.map(j => `<button class="termine" data-cle="${esc(j.cle)}">
-      <div class="jaq" style="background-image:url('${j.jaquette || ""}')"><span class="ok">✓</span></div>
-      <div class="t">${esc(j.titre)}</div><div class="d">${new Date(j.termine).toLocaleDateString("fr-FR", {day: "numeric", month: "short", year: "numeric"})} · ${duree(j.secondes, true)}</div></button>`).join("")}</div>`;
-
-  const maxH = Math.max(...heures, 1);
-  h += `<h2>Quand je joue</h2><div class="carte"><div class="sous">Partie moyenne ${duree(moyenne)} · plus longue ${duree(plusLongue)}</div>
-    <div class="heures">${heures.map((v, i) => `<i title="${i} h" style="opacity:${(0.12 + 0.88 * v / maxH).toFixed(2)}"></i>`).join("")}</div>
-    <div class="echelle"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div></div>`;
-
-  const recentes = sessions.filter(s => s.fin - s.debut >= 180000).slice(-12).reverse();
-  h += `<h2>Dernières parties</h2><div class="carte sessions">${recentes.map(s => {
-      const j = parCle[s.cle.toLowerCase()];
-      return `<div class="s"><span>${esc(j?.titre || s.cle)}</span><span>${s.debut.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"})} · ${duree((s.fin - s.debut) / 1000)}</span></div>`;
-    }).join("") || '<div class="vide">Rien encore.</div>'}</div>
-  <div class="pied">Parties suivies depuis le ${sessions[0] ? sessions[0].debut.toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"}) : "—"}. Les totaux par jeu comptent aussi le temps d'avant.</div>`;
-
-  $("#tableau").innerHTML = h;
-  $("#verrouiller").onclick = () => { localStorage.removeItem(CLE_MDP); location.reload(); };
-  document.querySelectorAll(".onglets button").forEach(b => b.onclick = () => { periode = b.dataset.p; document.querySelectorAll(".onglets button").forEach(x => x.classList.toggle("actif", x === b)); graphique(); });
-  document.querySelectorAll("[data-cle]").forEach(b => b.onclick = () => fiche(b.dataset.cle));
-  graphique();
+function afficher() {
+  localStorage.setItem("tdj-onglet", onglet);
+  $$(".onglets-bas button").forEach(b => b.classList.toggle("actif", b.dataset.o === onglet));
+  ({activite: activite, jeux: mesJeux, bilan: bilan})[onglet]();
+  $$("#tableau [data-cle]").forEach(b => b.onclick = () => fiche(b.dataset.cle));
 }
+$$(".onglets-bas button").forEach(b => b.onclick = () => { if (onglet !== b.dataset.o) { onglet = b.dataset.o; afficher(); scrollTo(0, 0); } });
 
-function carteJeu(j) {
-  const p = j.hltb && !j.termine ? Math.min(1, j.secondes / j.hltb) : null;
-  const derniere = j.derniere ? new Date(j.derniere) : null;
-  const quand = derniere ? relatif(derniere) : "";
-  return `<button class="carte jeu" data-cle="${esc(j.cle)}">
+function enTete(t, sous) {
+  const maj = new Date(D.maj);
+  return `<div class="ligne"><div><h1>${t}</h1><div class="sous">${sous || "Mis à jour " + fr(maj, {weekday: "long", day: "numeric", month: "long"}) + " à " + maj.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})}</div></div>
+    <button class="pastille" id="verrouiller">Verrouiller</button></div>`;
+}
+function brancherVerrou() { const v = $("#verrouiller"); if (v) v.onclick = () => { localStorage.removeItem(CLE_MDP); location.reload(); }; }
+
+function ligneJeu(c, sec, sousTitre, max) {
+  const j = parCle[c] || {titre: c};
+  return `<button class="carte jeu" data-cle="${esc(c)}">
     <div class="jaq" style="background-image:url('${j.jaquette || ""}')">${j.termine ? '<span class="ok">✓</span>' : ""}</div>
     <div class="corps"><div class="nom">${esc(j.titre)}</div>
-      <div class="meta">${[j.parties ? j.parties + " partie" + (j.parties > 1 ? "s" : "") : "", quand].filter(Boolean).join(" · ")}</div>
-      ${j.termine ? `<div class="meta" style="color:var(--vert);font-weight:600">✓ Terminé</div>` : p != null ? `<div class="prog"><i style="width:${(p * 100).toFixed(1)}%"></i></div>` : ""}</div>
-    <div class="temps">${duree(j.secondes, true)}${p != null ? `<small>sur ~${duree(j.hltb, true)}</small>` : ""}</div></button>`;
+      <div class="meta">${sousTitre || ""}</div>
+      ${max ? `<div class="prog"><i style="width:${(sec / max * 100).toFixed(1)}%;background:${teinte(c)}"></i></div>` : ""}</div>
+    <div class="t">${duree(sec)}</div></button>`;
+}
+
+// ----- Activité (à la manière de Temps d'écran) -----
+function activite() {
+  const auj = debutJour(new Date());
+  let h = enTete("Activité");
+  h += `<div class="segments" style="margin-top:16px">${[["semaine", "Semaine"], ["jour", "Jour"]].map(([k, l]) => `<button data-m="${k}" class="${A.mode === k ? "actif" : ""}">${l}</button>`).join("")}</div>`;
+  let debut, fin, nom, barres, avant;
+  if (A.mode === "semaine") {
+    debut = A.ref; fin = plusJours(debut, 7); avant = somme(plusJours(debut, -7), debut);
+    const cette = +debut === +lundi(new Date());
+    nom = cette ? "Cette semaine" : +debut === +plusJours(lundi(new Date()), -7) ? "La semaine dernière"
+      : "Du " + fr(debut, {day: "numeric", month: "short"}) + " au " + fr(plusJours(debut, 6), {day: "numeric", month: "short"});
+    barres = [...Array(7)].map((_, i) => { const d = plusJours(debut, i); return {lib: fr(d, {weekday: "short"}).replace(".", "").slice(0, 3), jeux: jours[jourCle(d)]?.jeux || {}, d, auj: +d === +auj, futur: d > auj}; });
+  } else {
+    debut = A.jour || auj; fin = plusJours(debut, 1); avant = secJour(plusJours(debut, -7));
+    nom = +debut === +auj ? "Aujourd'hui" : +debut === +plusJours(auj, -1) ? "Hier" : maj1(fr(debut, {weekday: "long", day: "numeric", month: "long"}));
+    const jd = jours[jourCle(debut)];
+    barres = [...Array(24)].map((_, i) => ({lib: i % 6 === 0 ? i + " h" : "", jeux: jd?.h[i] || {}, heure: i}));
+  }
+  const total = somme(debut, fin);
+  const nbJours = A.mode === "semaine" ? Math.max(1, Math.min(7, Math.round((Math.min(fin, plusJours(auj, 1)) - debut) / 864e5))) : 1;
+  const suivant = A.mode === "semaine" ? plusJours(debut, 7) <= auj : debut < auj;
+  h += `<div class="periode"><button class="fleche" id="prec">‹</button><div class="nom">${nom}</div><button class="fleche" id="suiv" ${suivant ? "" : "disabled"}>›</button></div>
+    <div class="carte">
+      <div class="sous">${A.mode === "semaine" ? "Moyenne par jour" : "Temps de jeu"}</div>
+      <div class="total">${duree(A.mode === "semaine" ? total / nbJours : total)}</div>
+      <div class="delta">${A.mode === "semaine" ? "Total " + duree(total) + " · " : ""}${avant ? (total >= avant ? "▲ " : "▼ ") + duree(Math.abs(total - avant)) + (A.mode === "semaine" ? " par rapport à la semaine d'avant" : " par rapport au même jour la semaine d'avant") : "Rien la période d'avant"}</div>
+      <div class="graph ${A.mode === "jour" ? "heures" : ""}" id="graph"></div>
+      <div class="legende" id="legende"></div>
+    </div>`;
+  if (A.mode === "semaine") h += `<div class="mini-tuiles">
+      <div class="carte"><div class="v">${serieActuelle()} 🔥</div><div class="l">jours d'affilée</div></div>
+      <div class="carte"><div class="v">${duree(somme(new Date(auj.getFullYear(), auj.getMonth(), 1), plusJours(auj, 1)), true)}</div><div class="l">ce mois-ci</div></div>
+      <div class="carte"><div class="v">${duree(sessions.reduce((a, s) => a + s.sec, 0), true)}</div><div class="l">suivi au total</div></div></div>`;
+  h += `<div id="detail"></div>`;
+  $("#tableau").innerHTML = h; brancherVerrou();
+  $$(".segments button").forEach(b => b.onclick = () => { A.mode = b.dataset.m; if (A.mode === "jour" && !A.jour) A.jour = debutJour(new Date()); afficher(); });
+  $("#prec").onclick = () => { if (A.mode === "semaine") { A.ref = plusJours(A.ref, -7); A.choix = null; } else A.jour = plusJours(debut, -1); afficher(); };
+  $("#suiv").onclick = () => { if (A.mode === "semaine") { A.ref = plusJours(A.ref, 7); A.choix = null; } else A.jour = plusJours(debut, 1); afficher(); };
+  dessinerBarres(barres, debut, fin);
+}
+
+function dessinerBarres(barres, debut, fin) {
+  const g = $("#graph");
+  const tot = barres.map(b => Object.values(b.jeux).reduce((a, x) => a + x, 0));
+  const max = Math.max(...tot, A.mode === "semaine" ? 3600 : 1800);
+  const vus = tot.filter((_, i) => !barres[i].futur);
+  const moy = A.mode === "semaine" && vus.length ? vus.reduce((a, b) => a + b, 0) / vus.length : 0;
+  const hauteur = g.clientHeight - 22;
+  g.innerHTML = barres.map((b, i) => {
+    const segs = Object.entries(b.jeux).sort((x, y) => y[1] - x[1]);
+    const px = tot[i] / max * hauteur;
+    // Segments empilés (le plus gros en bas), 2 px d'écart ; segments trop fins réunis.
+    const pile = segs.length ? segs.map(([c, s]) => `<i style="height:${Math.max(2, s / tot[i] * px - 2).toFixed(1)}px;background:${teinte(c)}"></i>`).join("") : `<i style="height:2px"></i>`;
+    return `<div class="col ${tot[i] < 60 ? "vide" : ""} ${A.mode === "semaine" && A.choix === i ? "choisie" : ""}" data-i="${i}"><div class="pile">${pile}</div><b>${b.lib}</b></div>`;
+  }).join("") + (moy > 0 ? `<div class="moyenne" style="bottom:${(22 + moy / max * hauteur).toFixed(1)}px"><span>moy. ${duree(moy)}</span></div>` : "");
+  g.classList.toggle("choix", A.mode === "semaine" && A.choix != null);
+  const total = parJeu(debut, fin);
+  const ord = Object.entries(total).sort((a, b) => b[1] - a[1]);
+  $("#legende").innerHTML = ord.length > 1 ? ord.slice(0, 7).map(([c]) => `<span><i style="background:${teinte(c)}"></i>${esc(titre(c))}</span>`).join("") : "";
+  g.querySelectorAll(".col").forEach(el => el.onclick = () => {
+    const i = +el.dataset.i;
+    if (A.mode === "semaine") { A.choix = A.choix === i ? null : i; afficher(); }
+    else detail(debut, fin, i);
+  });
+  detail(debut, fin, A.mode === "semaine" ? A.choix : null);
+}
+
+// Liste sous le graphique : la journée choisie (ou toute la période), jeux puis parties.
+function detail(debut, fin, i) {
+  let d0 = debut, d1 = fin, nomP = null;
+  if (A.mode === "semaine" && i != null) { d0 = plusJours(debut, i); d1 = plusJours(d0, 1); nomP = maj1(fr(d0, {weekday: "long", day: "numeric", month: "long"})); }
+  let pj = parJeu(d0, d1);
+  if (A.mode === "jour" && i != null) { pj = jours[jourCle(debut)]?.h[i] || {}; nomP = i + " h – " + (i + 1) + " h"; }
+  const ord = Object.entries(pj).sort((a, b) => b[1] - a[1]);
+  const max = ord[0]?.[1] || 1;
+  let h = `<h2>${nomP ? esc(nomP) : "Jeux"}${nomP ? ` <span class="sous" style="font-weight:500">· ${duree(ord.reduce((a, x) => a + x[1], 0))}</span>` : ""}</h2>`;
+  h += ord.length ? `<div class="jeux">${ord.map(([c, s]) => ligneJeu(c, s, parCle[c]?.termine ? "✓ Terminé" : (parCle[c]?.plateforme || ""), max)).join("")}</div>`
+    : `<div class="carte vide">Pas de partie ${nomP ? "ce jour-là" : "sur cette période"}.</div>`;
+  const ses = sessions.filter(s => s.fin > d0 && s.debut < d1 && s.sec >= 60).reverse();
+  if (ses.length) h += `<h2>Parties</h2><div class="carte parties">${ses.map(s => `<div class="p"><span><span class="puce" style="background:${teinte(s.cle)}"></span>${esc(titre(s.cle))}</span><span>${A.mode === "semaine" && i == null ? fr(s.debut, {weekday: "short"}).replace(".", "") + " " : ""}${hm(s.debut)}–${hm(s.fin)} · ${duree(s.sec)}</span></div>`).join("")}</div>`;
+  $("#detail").innerHTML = h;
+  $$("#detail [data-cle]").forEach(b => b.onclick = () => fiche(b.dataset.cle));
+}
+const hm = d => d.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+
+// ----- Mes jeux -----
+function mesJeux() {
+  const deja = $("#rech");
+  if (!deja || onglet !== "jeux" || !$("#listeJeux")) {
+    $("#tableau").innerHTML = `<div class="recherche">${enTete("Mes jeux", jeux.length + " jeux lancés")}
+      <input id="rech" type="search" placeholder="Rechercher un jeu" autocomplete="off" style="margin-top:12px" value="${esc(J.q)}">
+      <div class="filtres">${[["tous", "Tous"], ["encours", "En cours"], ["termines", "Terminés"], ["suivis", "Sur la console"], ["steam", "Steam"]].map(([k, l]) => `<button data-f="${k}" class="${J.filtre === k ? "actif" : ""}">${l}</button>`).join("")}</div>
+      <div class="filtres">${[["recent", "Récents"], ["temps", "Temps de jeu"], ["az", "A → Z"]].map(([k, l]) => `<button data-t="${k}" class="${J.tri === k ? "actif" : ""}">${l}</button>`).join("")}</div></div>
+      <div class="sous" id="compte" style="margin:4px 2px 10px"></div><div class="jeux" id="listeJeux"></div>`;
+    brancherVerrou();
+    $("#rech").oninput = e => { J.q = e.target.value; listeJeux(); };
+    $$("[data-f]").forEach(b => b.onclick = () => { J.filtre = b.dataset.f; $$("[data-f]").forEach(x => x.classList.toggle("actif", x === b)); listeJeux(); });
+    $$("[data-t]").forEach(b => b.onclick = () => { J.tri = b.dataset.t; $$("[data-t]").forEach(x => x.classList.toggle("actif", x === b)); listeJeux(); });
+  }
+  listeJeux();
+}
+const sansAccents = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function listeJeux() {
+  const q = sansAccents(J.q.trim());
+  let l = jeux.filter(j => !q || sansAccents(j.titre).includes(q));
+  if (J.filtre === "termines") l = l.filter(j => j.termine);
+  if (J.filtre === "encours") l = l.filter(j => !j.termine && j.vu && (new Date() - j.vu) < 60 * 864e5);
+  if (J.filtre === "suivis") l = l.filter(j => j.premiere);
+  if (J.filtre === "steam") l = l.filter(j => j.steam);
+  if (J.tri === "recent") l.sort((a, b) => (b.vu || 0) - (a.vu || 0) || b.total - a.total);
+  if (J.tri === "temps") l.sort((a, b) => b.total - a.total);
+  if (J.tri === "az") l.sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
+  $("#compte").textContent = l.length + " jeu" + (l.length > 1 ? "x" : "");
+  $("#listeJeux").innerHTML = l.map(j => {
+    const meta = [j.termine ? "✓ Terminé" + (j.termine.length >= 10 ? " le " + fr(dateLocale(j.termine), {day: "numeric", month: "short", year: "numeric"}) : "") : null,
+      j.vu ? relatif(j.vu) : null].filter(Boolean).join(" · ");
+    return ligneJeu(j.cle, j.total, meta, 0);
+  }).join("") || '<div class="carte vide">Aucun jeu ne correspond.</div>';
+  $$("#listeJeux [data-cle]").forEach(b => b.onclick = () => fiche(b.dataset.cle));
 }
 function relatif(d) {
   const n = Math.round((debutJour(new Date()) - debutJour(d)) / 864e5);
-  return n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : n < 7 ? "il y a " + n + " jours" : d.toLocaleDateString("fr-FR", {day: "numeric", month: "short"});
+  return n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : n < 7 ? "il y a " + n + " jours" : fr(d, {day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric"});
 }
 
-function graphique() {
-  const g = $("#graph"), info = $("#infoGraph"), auj = debutJour(new Date());
-  let barres = [];
-  if (periode === "s") {
-    const l0 = lundi(new Date());
-    for (let i = 11; i >= 0; i--) {
-      const d = new Date(l0); d.setDate(l0.getDate() - 7 * i); const f = new Date(d); f.setDate(d.getDate() + 7);
-      barres.push({sec: somme(d, f), lib: d.getDate() + "/" + (d.getMonth() + 1), titre: "Semaine du " + d.toLocaleDateString("fr-FR", {day: "numeric", month: "long"}), auj: i === 0, debut: d, fin: f});
-    }
+// ----- Bilan (année ou mois, façon rétrospective) -----
+const MOIS = [...Array(12)].map((_, i) => fr(new Date(2026, i, 1), {month: "long"}));
+function bilan() {
+  const ans = new Set([new Date().getFullYear()]); sessions.forEach(s => ans.add(s.debut.getFullYear()));
+  jeux.forEach(j => j.termine && ans.add(+j.termine.slice(0, 4)));
+  const debut = B.mois == null ? new Date(B.annee, 0, 1) : new Date(B.annee, B.mois, 1);
+  const fin = B.mois == null ? new Date(B.annee + 1, 0, 1) : new Date(B.annee, B.mois + 1, 1);
+  const nomP = B.mois == null ? "Ton année " + B.annee : "Ton mois de " + MOIS[B.mois] + (B.annee !== new Date().getFullYear() ? " " + B.annee : "");
+  const aDesDonnees = m => somme(new Date(B.annee, m, 1), new Date(B.annee, m + 1, 1)) > 0 || jeux.some(j => j.termine && j.termine.startsWith(B.annee + "-" + String(m + 1).padStart(2, "0")));
+  let h = enTete("Bilan", "Ton jeu vidéo, mois par mois");
+  if (ans.size > 1) h += `<div class="annees">${[...ans].sort().map(a => `<button class="pastille ${a === B.annee ? "actif" : ""}" data-a="${a}" style="${a === B.annee ? "background:var(--texte);color:#111" : ""}">${a}</button>`).join("")}</div>`;
+  h += `<div class="mois-bande"><button data-m="" class="${B.mois == null ? "actif" : ""}">Année</button>${MOIS.map((m, i) => `<button data-m="${i}" class="${B.mois === i ? "actif" : ""}" ${aDesDonnees(i) ? "" : "disabled"}>${maj1(m)}</button>`).join("")}</div>`;
+
+  const pj = parJeu(debut, fin), ord = Object.entries(pj).sort((a, b) => b[1] - a[1]);
+  const total = ord.reduce((a, x) => a + x[1], 0);
+  const ses = sessions.filter(s => s.debut >= debut && s.debut < fin);
+  let joues = 0, grosse = null, record = 0, cours = 0;
+  const parSemaine = Array(7).fill(0), moments = {matin: 0, "après-midi": 0, soir: 0, nuit: 0};
+  for (let d = new Date(debut); d < fin; d = plusJours(d, 1)) {
+    const jd = jours[jourCle(d)], s = jd?.sec || 0;
+    if (s >= 60) { joues++; cours++; record = Math.max(record, cours); } else cours = 0;
+    if (s && (!grosse || s > grosse.s)) grosse = {d: new Date(d), s};
+    if (jd) { parSemaine[(d.getDay() + 6) % 7] += s; jd.h.forEach((o, hh) => { const v = Object.values(o).reduce((a, b) => a + b, 0);
+      moments[hh >= 6 && hh < 12 ? "matin" : hh >= 12 && hh < 18 ? "après-midi" : hh >= 18 ? "soir" : "nuit"] += v; }); }
+  }
+  const finis = jeux.filter(j => j.termine && dateLocale(j.termine) >= debut && dateLocale(j.termine) < fin).sort((a, b) => a.termine.localeCompare(b.termine));
+  // Nouveau = première partie dans la période, après le premier jour du suivi, et pas déjà joué avant sur Steam.
+  const debutSuivi = sessions[0] ? plusJours(debutJour(sessions[0].debut), 1) : null;
+  const nouveaux = jeux.filter(j => j.premiere && j.premiere >= debut && j.premiere < fin && j.premiere >= debutSuivi
+    && (j.steam || 0) <= sessions.filter(s => s.cle === j.cle).reduce((a, s) => a + s.sec, 0) + 1800);
+  const longue = ses.reduce((a, s) => !a || s.sec > a.sec ? s : a, null);
+  const jourFavori = parSemaine.some(x => x) ? parSemaine.indexOf(Math.max(...parSemaine)) : -1;
+  const moment = Object.entries(moments).sort((a, b) => b[1] - a[1])[0];
+  const JS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+
+  if (!total && !finis.length) {
+    h += `<div class="carte vide" style="margin-top:16px">Pas encore de parties suivies sur cette période.</div>`;
   } else {
-    const n = +periode;
-    for (let i = n - 1; i >= 0; i--) {
-      const d = new Date(auj); d.setDate(auj.getDate() - i); const f = new Date(d); f.setDate(d.getDate() + 1);
-      const lib = n <= 7 ? d.toLocaleDateString("fr-FR", {weekday: "short"}).replace(".", "") : (i % 5 === 0 ? String(d.getDate()) : "");
-      barres.push({sec: secJour(d), lib, titre: d.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"}), auj: i === 0, debut: d, fin: f});
+    h += `<div class="heros-bilan"><div class="sur">${esc(nomP)}</div><div class="gros">${heuresCourt(total)}</div>
+      <div class="de">de jeu${ord.length ? " sur " + ord.length + " jeu" + (ord.length > 1 ? "x" : "") : ""}</div>
+      <div class="stats"><div><b>${joues}</b><span>jour${joues > 1 ? "s" : ""} joué${joues > 1 ? "s" : ""}</span></div><div><b>${ses.length}</b><span>partie${ses.length > 1 ? "s" : ""}</span></div><div><b>${finis.length}</b><span>terminé${finis.length > 1 ? "s" : ""}</span></div></div></div>`;
+    if (ord.length) {
+      const [c, s] = ord[0], j = parCle[c] || {};
+      h += `<button class="jeu-star" data-cle="${esc(c)}" style="background-image:url('${j.fond || j.jaquette || ""}')"><div class="c">
+        <div class="sur">${B.mois == null ? "Ton jeu de l'année" : "Ton jeu du mois"}</div><div class="n">${esc(j.titre || c)}</div>
+        <div class="d">${duree(s)} · ${Math.round(s / total * 100)} % de ton temps${j.termine ? " · ✓ terminé" : ""}</div></div></button>`;
+    }
+    if (ord.length > 1) h += `<h2>Ton top</h2><div class="jeux top">${ord.slice(0, 5).map(([c, s], i) => ligneJeu(c, s, Math.round(s / total * 100) + " % du temps" + (parCle[c]?.termine ? " · ✓ terminé" : ""), ord[0][1]).replace('<div class="jaq"', `<div class="rang">${i + 1}</div><div class="jaq"`)).join("")}</div>`;
+    if (finis.length) h += `<h2>Terminés ${B.mois == null ? "cette année" : "ce mois-ci"} 🏆</h2><div class="termines">${finis.map(j => `<button class="termine" data-cle="${esc(j.cle)}">
+        <div class="jaq" style="background-image:url('${j.jaquette || ""}')"><span class="ok">✓</span></div>
+        <div class="t">${esc(j.titre)}</div><div class="d">${fr(dateLocale(j.termine), {day: "numeric", month: "short"})} · ${duree(j.total, true)}</div></button>`).join("")}</div>`;
+    const faits = [];
+    if (longue) faits.push(["⏱️", duree(longue.sec), "plus longue partie · " + titre(longue.cle) + ", " + fr(longue.debut, {day: "numeric", month: "short"})]);
+    if (grosse) faits.push(["📅", duree(grosse.s), "plus grosse journée · " + fr(grosse.d, {weekday: "long", day: "numeric", month: "short"})]);
+    if (record) faits.push(["🔥", record + " jour" + (record > 1 ? "s" : ""), "d'affilée au plus long"]);
+    if (jourFavori >= 0) faits.push(["🗓️", maj1(JS[jourFavori]), "ton jour préféré pour jouer"]);
+    if (moment && moment[1]) faits.push([{matin: "🌅", "après-midi": "☀️", soir: "🌆", nuit: "🌙"}[moment[0]], maj1(moment[0] === "nuit" ? "la nuit" : moment[0] === "après-midi" ? "l'après-midi" : "le " + moment[0]), "ton moment préféré"]);
+    if (nouveaux.length) faits.push(["✨", nouveaux.length + " nouveau" + (nouveaux.length > 1 ? "x" : ""), (nouveaux.length > 1 ? "jeux commencés · " : "jeu commencé · ") + nouveaux.slice(0, 3).map(j => j.titre).join(", ")]);
+    if (ses.length) faits.push(["🎮", duree(ses.reduce((a, s) => a + s.sec, 0) / ses.length), "partie moyenne"]);
+    h += `<h2>En bref</h2><div class="faits">${faits.map(([e, v, l]) => `<div class="carte fait"><div class="e">${e}</div><div class="v">${esc(v)}</div><div class="l">${esc(l)}</div></div>`).join("")}</div>`;
+    if (B.mois != null) {
+      // Calendrier du mois : intensité = temps joué ce jour-là (une seule teinte, du pâle au franc).
+      const nb = new Date(B.annee, B.mois + 1, 0).getDate(), dec = (debut.getDay() + 6) % 7, mx = Math.max(1, ...[...Array(nb)].map((_, i) => secJour(new Date(B.annee, B.mois, i + 1))));
+      h += `<h2>Jour par jour</h2><div class="carte"><div class="calendrier">${["L", "M", "M", "J", "V", "S", "D"].map(x => `<div class="tete">${x}</div>`).join("")}${'<div class="j n"></div>'.repeat(dec)}${[...Array(nb)].map((_, i) => {
+        const d = new Date(B.annee, B.mois, i + 1), s = secJour(d);
+        return `<div class="j" title="${duree(s)}" style="${s >= 60 ? `background:rgba(143,125,255,${(0.25 + 0.75 * s / mx).toFixed(2)});color:#fff;font-weight:600` : ""}">${i + 1}</div>`;
+      }).join("")}</div></div>`;
     }
   }
-  const max = Math.max(...barres.map(b => b.sec), 1800);
-  const moy = barres.reduce((a, b) => a + b.sec, 0) / barres.length;
-  g.innerHTML = barres.map((b, i) => `<div class="barre ${b.sec < 60 ? "vide" : ""} ${b.auj ? "auj" : ""}" data-i="${i}"><i style="height:0"></i><b>${b.lib}</b></div>`).join("")
-    + (moy > 0 ? `<div class="moyenne" style="bottom:${(moy / max * 100).toFixed(1)}%"><span>moy. ${duree(moy)}</span></div>` : "");
-  requestAnimationFrame(() => g.querySelectorAll(".barre i").forEach((el, i) => el.style.height = Math.max(2, barres[i].sec / max * 100) + "%"));
-  const montrer = i => {
-    const b = barres[i];
-    g.querySelectorAll(".barre").forEach((el, k) => el.classList.toggle("choisie", k === i));
-    const parJeu = {};
-    for (let d = new Date(b.debut); d < b.fin; d.setDate(d.getDate() + 1)) for (const [c, s] of Object.entries(jours[jourCle(d)]?.jeux || {})) parJeu[c] = (parJeu[c] || 0) + s;
-    const top = Object.entries(parJeu).sort((a, c) => c[1] - a[1]).slice(0, 3).map(([c, s]) => esc(parCle[c.toLowerCase()]?.titre || c) + " " + duree(s, true));
-    info.innerHTML = `<b style="color:var(--texte)">${b.titre[0].toUpperCase() + b.titre.slice(1)}</b> · ${duree(b.sec)}${top.length ? "<br>" + top.join(" · ") : ""}`;
-  };
-  g.querySelectorAll(".barre").forEach(el => el.onclick = () => montrer(+el.dataset.i));
-  montrer(barres.length - 1);
+  if (B.mois == null) {
+    const mois = [...Array(12)].map((_, m) => {
+      const d0 = new Date(B.annee, m, 1), d1 = new Date(B.annee, m + 1, 1), p = Object.entries(parJeu(d0, d1)).sort((a, b) => b[1] - a[1]);
+      return {m, s: p.reduce((a, x) => a + x[1], 0), top: p[0]?.[0], fins: jeux.filter(j => j.termine && j.termine.startsWith(B.annee + "-" + String(m + 1).padStart(2, "0")))};
+    }).filter(x => x.s > 0 || x.fins.length);
+    const mx = Math.max(1, ...mois.map(x => x.s));
+    if (mois.length) h += `<h2>Mois par mois</h2><div class="carte mois-liste">${mois.map(x => `<button class="m" data-mois="${x.m}">
+        <div class="nm">${MOIS[x.m]}</div><div style="flex:1;min-width:0"><div class="barre"><i style="width:${(x.s / mx * 100).toFixed(1)}%"></i></div>
+        <div class="q">${x.top ? esc(titre(x.top)) : ""}${x.fins.length ? " · " + x.fins.length + " terminé" + (x.fins.length > 1 ? "s" : "") + " ✓" : ""}</div></div>
+        <div class="h">${duree(x.s, true)}</div></button>`).join("")}</div>`;
+  }
+  h += `<div class="pied">Parties suivies depuis le ${sessions[0] ? fr(sessions[0].debut, {day: "numeric", month: "long", year: "numeric"}) : "—"}.</div>`;
+  $("#tableau").innerHTML = h; brancherVerrou();
+  $$("[data-a]").forEach(b => b.onclick = () => { B.annee = +b.dataset.a; B.mois = null; afficher(); });
+  $$(".mois-bande [data-m]").forEach(b => b.onclick = () => { B.mois = b.dataset.m === "" ? null : +b.dataset.m; afficher(); });
+  $$("[data-mois]").forEach(b => b.onclick = () => { B.mois = +b.dataset.mois; afficher(); scrollTo(0, 0); });
+  const actif = $(".mois-bande .actif"); if (actif) actif.scrollIntoView({inline: "center", block: "nearest"});
 }
 
+// ----- Fiche d'un jeu -----
 function fiche(cle) {
-  const j = parCle[cle.toLowerCase()]; if (!j) return;
-  const ses = sessions.filter(s => s.cle.toLowerCase() === cle.toLowerCase());
-  const suivi = ses.reduce((a, s) => a + (s.fin - s.debut) / 1000, 0);
-  const premier = ses[0]?.debut;
-  const parJour = {}; ses.forEach(s => { const k = jourCle(s.debut); parJour[k] = (parJour[k] || 0) + (s.fin - s.debut) / 1000; });
-  const meilleur = Object.entries(parJour).sort((a, b) => b[1] - a[1])[0];
-  const p = j.hltb && !j.termine ? Math.min(1, j.secondes / j.hltb) : null;
+  const j = parCle[cle]; if (!j) return;
+  const ses = sessions.filter(s => s.cle === cle);
+  const suivi = ses.reduce((a, s) => a + s.sec, 0);
+  const parJ = {}; ses.forEach(s => { const k = jourCle(s.debut); parJ[k] = (parJ[k] || 0) + s.sec; });
+  const meilleur = Object.entries(parJ).sort((a, b) => b[1] - a[1])[0];
+  const p = j.hltb && !j.termine ? Math.min(1, j.total / j.hltb) : null;
+  // Temps par mois (12 derniers mois où il a été joué).
+  const pm = {}; ses.forEach(s => { const k = s.debut.getFullYear() + "-" + s.debut.getMonth(); pm[k] = (pm[k] || 0) + s.sec; });
+  const mois = Object.entries(pm).slice(-12), mxm = Math.max(1, ...mois.map(x => x[1]));
+  const att = lireAttente()[cle];
   $("#feuille").innerHTML = `<div class="heros" style="background-image:url('${j.fond || j.jaquette || ""}')"><button class="fermer" id="fermer">✕</button></div>
     <div class="contenu">
       <h3>${esc(j.titre)}</h3>
       <div class="sous">${[j.plateforme, (j.genres || []).slice(0, 3).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>
-      ${j.termine ? `<div style="margin-top:10px"><span class="badge">✓ Terminé le ${new Date(j.termine).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"})}</span></div>` : ""}
+      <button class="btn-fini ${j.termine ? "deja" : ""}" id="btnFini">${j.termine ? "✓ Terminé" + (j.termine.length >= 10 ? " le " + fr(dateLocale(j.termine), {day: "numeric", month: "long", year: "numeric"}) : "") + " · Retirer" : "Marquer comme terminé"}</button>
+      ${att && !att.envoye ? `<div class="attente">En attente : sera envoyé au PC dès que tu seras à la maison.</div>` : ""}
       <div class="tuiles">
-        <div class="carte tuile"><div class="lib">Temps de jeu</div><div class="val">${duree(j.secondes)}</div>${j.hltb ? `<div class="delta">Histoire : ~${duree(j.hltb, true)} (HowLongToBeat)</div>` : ""}</div>
-        <div class="carte tuile"><div class="lib">Parties</div><div class="val">${j.parties || ses.length}</div>${ses.length ? `<div class="delta">en moyenne ${duree(suivi / ses.length)}</div>` : ""}</div>
-        ${premier ? `<div class="carte tuile"><div class="lib">Commencé</div><div class="val" style="font-size:20px">${premier.toLocaleDateString("fr-FR", {day: "numeric", month: "short"})}</div><div class="delta">dans le suivi</div></div>` : ""}
-        ${meilleur ? `<div class="carte tuile"><div class="lib">Plus grosse journée</div><div class="val" style="font-size:20px">${duree(meilleur[1], true)}</div><div class="delta">${new Date(meilleur[0]).toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "short"})}</div></div>` : ""}
+        <div class="carte tuile"><div class="lib">Temps de jeu</div><div class="val">${duree(j.total)}</div><div class="delta">${j.steam ? "Steam : " + duree(j.steam, true) : ""}${j.steam && suivi ? " · " : ""}${suivi ? "suivi : " + duree(suivi, true) : ""}</div></div>
+        <div class="carte tuile"><div class="lib">Parties suivies</div><div class="val">${ses.length}</div>${ses.length ? `<div class="delta">en moyenne ${duree(suivi / ses.length)}</div>` : ""}</div>
+        ${j.premiere ? `<div class="carte tuile"><div class="lib">Commencé</div><div class="val" style="font-size:19px">${fr(j.premiere, {day: "numeric", month: "short", year: "numeric"})}</div><div class="delta">dans le suivi</div></div>` : ""}
+        ${meilleur ? `<div class="carte tuile"><div class="lib">Plus grosse journée</div><div class="val" style="font-size:19px">${duree(meilleur[1], true)}</div><div class="delta">${fr(dateLocale(meilleur[0]), {weekday: "long", day: "numeric", month: "short"})}</div></div>` : ""}
+        ${!j.premiere && j.vu ? `<div class="carte tuile"><div class="lib">Dernière partie</div><div class="val" style="font-size:19px">${relatif(j.vu)}</div></div>` : ""}
       </div>
-      ${p != null ? `<div class="prog" style="height:8px;margin-top:16px"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="sous" style="margin-top:6px">${Math.round(p * 100)} % de la durée moyenne de l'histoire</div>` : ""}
-      <h2>Parties</h2><div class="carte sessions">${ses.slice().reverse().slice(0, 30).map(s => `<div class="s"><span>${s.debut.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"})} à ${s.debut.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})}</span><span>${duree((s.fin - s.debut) / 1000)}</span></div>`).join("") || '<div class="vide">Pas de partie dans le suivi (temps d\'avant le 1er décembre).</div>'}</div>
+      ${p != null ? `<div class="prog" style="height:8px;margin-top:16px"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="sous" style="margin-top:6px">${Math.round(p * 100)} % de la durée moyenne de l'histoire (~${duree(j.hltb, true)}, HowLongToBeat)</div>` : ""}
+      ${mois.length > 1 ? `<h2>Par mois</h2><div class="carte"><div class="mois-jeu">${mois.map(([k, s]) => { const [a, m] = k.split("-").map(Number);
+        return `<div title="${duree(s)}"><i style="height:${(s / mxm * 100).toFixed(1)}%"></i>${MOIS[m].slice(0, 3)}${a !== new Date().getFullYear() ? " " + String(a).slice(2) : ""}</div>`; }).join("")}</div></div>` : ""}
+      <h2>Parties</h2><div class="carte parties">${ses.slice().reverse().slice(0, 40).map(s => `<div class="p"><span>${fr(s.debut, {weekday: "short", day: "numeric", month: "short"})} à ${hm(s.debut)}</span><span>${duree(s.sec)}</span></div>`).join("") || `<div class="vide">Pas de partie dans le suivi${j.steam ? " : temps venu de Steam." : "."}</div>`}</div>
     </div>`;
   $("#fiche").classList.add("ouverte"); document.body.style.overflow = "hidden";
   $("#fermer").onclick = fermerFiche;
+  $("#btnFini").onclick = () => basculerFini(cle);
 }
 function fermerFiche() { $("#fiche").classList.remove("ouverte"); document.body.style.overflow = ""; }
 $("#fiche").addEventListener("click", e => { if (e.target.id === "fiche") fermerFiche(); });
 
+// Essai en local (jamais en ligne) : données en clair à côté de la page.
+if (["localhost", "127.0.0.1"].includes(location.hostname)) fetch("donnees-clair.json").then(r => r.ok ? r.json() : null).then(d => {
+  if (!d) return; D = d; $("#verrou").hidden = true; $("#tableau").hidden = false; $("#ongletsBas").hidden = false; preparer(); afficher(); });
 // Ouverture directe si le mot de passe est retenu ; données relues au retour dans l'app.
 const retenu = localStorage.getItem(CLE_MDP);
 if (retenu) ouvrir(retenu, true);
