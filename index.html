@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0c14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Temps de jeu">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="manifest" href="manifest.json">
+<title>Temps de jeu</title>
+<style>
+:root{
+  --fond:#0b0c14; --carte:rgba(255,255,255,.055); --carte2:rgba(255,255,255,.09); --bord:rgba(255,255,255,.08);
+  --texte:#f2f3f8; --doux:#a3a7ba; --pale:#6d7186; --accent:#8f7dff; --accent2:#5cc8ff; --vert:#3ddc6e;
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:
+  radial-gradient(900px 500px at 10% -10%,rgba(143,125,255,.25),transparent 60%),
+  radial-gradient(700px 500px at 110% 10%,rgba(92,200,255,.14),transparent 60%),var(--fond);background-attachment:fixed}
+.page{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+h1{font-size:30px;letter-spacing:-.02em;margin:6px 0 2px}
+h2{font-size:19px;margin:28px 2px 12px;letter-spacing:-.01em}
+.sous{color:var(--doux);font-size:14px}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:12px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.pastille{background:var(--carte2);border:1px solid var(--bord);border-radius:999px;padding:7px 13px;font-size:14px;color:var(--doux)}
+.carte{background:var(--carte);border:1px solid var(--bord);border-radius:var(--r);padding:16px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+/* Verrou */
+#verrou{min-height:88vh;display:flex;flex-direction:column;justify-content:center;gap:18px}
+#verrou .logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:30px;box-shadow:0 12px 40px rgba(143,125,255,.4)}
+input[type=password]{width:100%;font:inherit;font-size:18px;color:var(--texte);background:var(--carte2);border:1px solid var(--bord);border-radius:14px;padding:15px 16px;outline:none}
+input[type=password]:focus{border-color:var(--accent)}
+.bouton{width:100%;background:linear-gradient(135deg,var(--accent),#6f63e8);border-radius:14px;padding:15px;font-weight:600;font-size:17px}
+.case{display:flex;gap:10px;align-items:center;color:var(--doux);font-size:15px}
+.erreur{color:#ff7b8a;font-size:14px;min-height:20px}
+/* Tuiles */
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.tuile{padding:14px 15px}
+.tuile .val{font-size:26px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.tuile .lib{font-size:13px;color:var(--doux)}
+.tuile .delta{font-size:12px;color:var(--pale);margin-top:2px}
+.tuile.grande{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(135deg,rgba(143,125,255,.28),rgba(92,200,255,.12));border-color:rgba(143,125,255,.35)}
+.tuile.grande .val{font-size:34px}
+.flamme{font-size:34px}
+/* Graphique */
+.onglets{display:flex;gap:6px;background:var(--carte);border:1px solid var(--bord);border-radius:12px;padding:3px}
+.onglets button{padding:6px 11px;border-radius:9px;font-size:13px;color:var(--doux)}
+.onglets button.actif{background:var(--carte2);color:var(--texte)}
+.graph{position:relative;height:170px;margin-top:14px;display:flex;align-items:flex-end;gap:3px}
+.barre{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.barre i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--accent),rgba(143,125,255,.35));min-height:2px;transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.barre.vide i{background:rgba(255,255,255,.08)}
+.barre.auj i{background:linear-gradient(180deg,var(--accent2),rgba(92,200,255,.4))}
+.barre b{position:absolute;bottom:-20px;font-size:10px;font-weight:500;color:var(--pale);white-space:nowrap}
+.barre.choisie i{outline:2px solid #fff;outline-offset:1px}
+.info-graph{margin-top:30px;font-size:14px;color:var(--doux);min-height:20px}
+.moyenne{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.25);pointer-events:none}
+.moyenne span{position:absolute;right:0;top:-17px;font-size:10px;color:var(--doux)}
+/* Jeux */
+.jeux{display:flex;flex-direction:column;gap:10px}
+.jeu{display:flex;gap:13px;align-items:center;padding:10px;text-align:left;width:100%}
+.jaq{width:58px;height:78px;border-radius:10px;background:var(--carte2) center/cover;flex:none;position:relative;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.jaq .ok{position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;background:#18843c;border:2px solid #fff;display:grid;place-items:center;font-size:12px;font-weight:800}
+.jeu .nom{font-weight:600;font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jeu .meta{font-size:13px;color:var(--doux);margin-top:3px}
+.jeu .corps{flex:1;min-width:0}
+.prog{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.jeu .temps{font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.jeu .temps small{display:block;font-weight:500;font-size:12px;color:var(--pale)}
+.termines{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.termine{text-align:left}
+.termine .jaq{width:100%;height:auto;aspect-ratio:3/4}
+.termine .t{font-size:13px;font-weight:600;margin-top:7px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.termine .d{font-size:12px;color:var(--vert)}
+/* Heures */
+.heures{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:12px}
+.heures i{height:36px;border-radius:4px;background:var(--accent)}
+.echelle{display:flex;justify-content:space-between;font-size:10px;color:var(--pale);margin-top:5px}
+/* Sessions */
+.sessions .s{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--bord);font-size:15px}
+.sessions .s:last-child{border-bottom:0}
+.sessions .s span:last-child{color:var(--doux);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Fiche */
+#fiche{position:fixed;inset:0;z-index:10;background:rgba(5,6,10,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-end}
+#fiche.ouverte{display:flex}
+.feuille{width:100%;max-width:720px;margin:0 auto;max-height:92vh;overflow:auto;background:#12131d;border-radius:24px 24px 0 0;border:1px solid var(--bord);animation:monte .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes monte{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+.heros{height:190px;background:#222 center/cover;position:relative;border-radius:24px 24px 0 0}
+.heros:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,#12131d);border-radius:inherit}
+.heros .fermer{position:absolute;right:14px;top:14px;z-index:2;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.5);font-size:18px}
+.feuille .contenu{padding:0 18px calc(env(safe-area-inset-bottom) + 24px);margin-top:-46px;position:relative;z-index:1}
+.feuille h3{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+.badge{display:inline-flex;gap:6px;align-items:center;background:rgba(61,220,110,.15);color:var(--vert);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600}
+.vide{color:var(--doux);font-size:14px;padding:6px 2px}
+.pied{color:var(--pale);font-size:12px;text-align:center;margin-top:30px}
+@media (min-width:600px){.tuiles{grid-template-columns:repeat(4,1fr)}.tuile.grande{grid-column:span 4}}
+</style>
+</head>
+<body>
+<div class="page">
+  <section id="verrou">
+    <div class="logo">🎮</div>
+    <div><h1>Temps de jeu</h1><div class="sous">Données privées et chiffrées. Mot de passe demandé.</div></div>
+    <form id="formulaire" autocomplete="on">
+      <input type="text" name="username" value="temps-de-jeu" autocomplete="username" hidden>
+      <input id="mdp" type="password" placeholder="Mot de passe" autocomplete="current-password" required>
+      <label class="case" style="margin:14px 2px"><input id="souvenir" type="checkbox" checked> Se souvenir sur cet appareil</label>
+      <button class="bouton" type="submit">Ouvrir</button>
+      <div class="erreur" id="erreur"></div>
+    </form>
+  </section>
+  <main id="tableau" hidden></main>
+</div>
+<div id="fiche"><div class="feuille" id="feuille"></div></div>
+<script>
+"use strict";
+const CLE_MDP = "temps-de-jeu-mdp";
+const $ = s => document.querySelector(s);
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let D = null, jeux = [], parCle = {}, periode = "7";
+
+async function dechiffrer(mdp) {
+  const r = await fetch("donnees.json?t=" + Date.now(), {cache: "no-store"});
+  if (!r.ok) throw new Error("Données introuvables (" + r.status + ")");
+  const e = await r.json();
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(mdp), "PBKDF2", false, ["deriveKey"]);
+  const cle = await crypto.subtle.deriveKey({name: "PBKDF2", salt: b64(e.sel), iterations: e.iterations, hash: "SHA-256"},
+    base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+  const clair = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(e.iv)}, cle, b64(e.donnees));
+  return JSON.parse(new TextDecoder().decode(clair));
+}
+
+async function ouvrir(mdp, memoriser) {
+  try {
+    D = await dechiffrer(mdp);
+    if (memoriser) localStorage.setItem(CLE_MDP, mdp);
+    $("#verrou").hidden = true; $("#tableau").hidden = false;
+    preparer(); dessiner();
+  } catch (e) {
+    localStorage.removeItem(CLE_MDP);
+    $("#verrou").hidden = false; $("#tableau").hidden = true;
+    $("#erreur").textContent = e.name === "OperationError" ? "Mot de passe incorrect." : e.message;
+  }
+}
+$("#formulaire").addEventListener("submit", ev => { ev.preventDefault(); $("#erreur").textContent = ""; ouvrir($("#mdp").value.trim(), $("#souvenir").checked); });
+
+// ---------- Calculs ----------
+const jourCle = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const debutJour = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const lundi = d => { const x = debutJour(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+function duree(sec, court) {
+  sec = Math.max(0, Math.round(sec));
+  const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+  if (h === 0) return m + " min";
+  if (court || m === 0) return h + " h" + (m && !court ? " " + m : "");
+  return h + " h " + String(m).padStart(2, "0");
+}
+const jours = {}, heures = new Array(24).fill(0);
+let sessions = [];
+function preparer() {
+  jeux = D.jeux.slice(); parCle = {}; jeux.forEach(j => parCle[j.cle.toLowerCase()] = j);
+  sessions = D.sessions.map(s => ({cle: s.cle, debut: new Date(s.debut), fin: new Date(s.fin)})).filter(s => s.fin > s.debut);
+  sessions.sort((a, b) => a.debut - b.debut);
+  for (const k in jours) delete jours[k]; heures.fill(0);
+  for (const s of sessions) {
+    // Partie à cheval sur minuit : répartie sur les deux jours ; heures de la journée à la minute près.
+    let t = new Date(s.debut);
+    while (t < s.fin) {
+      const finJour = debutJour(t); finJour.setDate(finJour.getDate() + 1);
+      const bout = new Date(Math.min(finJour, s.fin));
+      const k = jourCle(t);
+      (jours[k] ??= {sec: 0, jeux: {}}).sec += (bout - t) / 1000;
+      jours[k].jeux[s.cle] = (jours[k].jeux[s.cle] || 0) + (bout - t) / 1000;
+      t = bout;
+    }
+    for (let h = new Date(s.debut); h < s.fin; h = new Date(h.getTime() + 60000)) heures[h.getHours()] += 60;
+  }
+}
+const secJour = d => jours[jourCle(d)]?.sec || 0;
+function somme(debut, fin) { let s = 0; for (let d = new Date(debut); d < fin; d.setDate(d.getDate() + 1)) s += secJour(d); return s; }
+function serie() {
+  let n = 0, d = debutJour(new Date());
+  if (secJour(d) < 60) d.setDate(d.getDate() - 1);
+  while (secJour(d) >= 60) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+// ---------- Affichage ----------
+function dessiner() {
+  const maint = new Date(), auj = debutJour(maint), demain = new Date(auj); demain.setDate(auj.getDate() + 1);
+  const sem = lundi(maint), semAvant = new Date(sem); semAvant.setDate(sem.getDate() - 7);
+  const mois = new Date(maint.getFullYear(), maint.getMonth(), 1);
+  const total = jeux.reduce((a, j) => a + (j.secondes || 0), 0);
+  const tSem = somme(sem, demain), tSemAvant = somme(semAvant, sem);
+  const ecoule = (maint - sem) / 864e5, avantMeme = somme(semAvant, new Date(semAvant.getTime() + ecoule * 864e5));
+  const ser = serie();
+  const maj = new Date(D.maj);
+  const plusLongue = sessions.reduce((a, s) => Math.max(a, (s.fin - s.debut) / 1000), 0);
+  const moyenne = sessions.length ? sessions.reduce((a, s) => a + (s.fin - s.debut) / 1000, 0) / sessions.length : 0;
+
+  let h = `<div class="ligne"><div><h1>Temps de jeu</h1><div class="sous">Mis à jour ${maj.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"})} à ${maj.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})}</div></div>
+    <button class="pastille" id="verrouiller">Verrouiller</button></div>
+  <div class="tuiles">
+    <div class="carte tuile grande"><div><div class="lib">Cette semaine</div><div class="val">${duree(tSem)}</div>
+      <div class="delta">${tSemAvant ? (tSem >= avantMeme ? "▲ " : "▼ ") + duree(Math.abs(tSem - avantMeme)) + " par rapport à la semaine dernière à ce stade" : "Première semaine suivie"}</div></div>
+      <div style="text-align:right"><div class="flamme">${ser >= 2 ? "🔥" : "🎮"}</div><div class="lib">${ser} jour${ser > 1 ? "s" : ""} d'affilée</div></div></div>
+    <div class="carte tuile"><div class="lib">Aujourd'hui</div><div class="val">${duree(secJour(auj))}</div></div>
+    <div class="carte tuile"><div class="lib">Ce mois-ci</div><div class="val">${duree(somme(mois, demain), true)}</div></div>
+    <div class="carte tuile"><div class="lib">Au total</div><div class="val">${duree(total, true)}</div><div class="delta">${jeux.filter(j => j.secondes >= 60).length} jeux lancés</div></div>
+    <div class="carte tuile"><div class="lib">Terminés</div><div class="val" style="color:var(--vert)">${jeux.filter(j => j.termine).length}</div><div class="delta">${sessions.length} parties suivies</div></div>
+  </div>
+
+  <div class="ligne" style="margin-top:28px"><h2 style="margin:0">Par jour</h2>
+    <div class="onglets">${[["7", "7 jours"], ["30", "30 jours"], ["s", "Semaines"]].map(([k, l]) => `<button data-p="${k}" class="${k === periode ? "actif" : ""}">${l}</button>`).join("")}</div></div>
+  <div class="carte" style="margin-top:12px;padding-bottom:12px"><div class="graph" id="graph"></div><div class="info-graph" id="infoGraph"></div></div>`;
+
+  const enCours = jeux.filter(j => j.secondes >= 60 || j.parties).sort((a, b) => (b.derniere || "").localeCompare(a.derniere || "") || b.secondes - a.secondes);
+  h += `<h2>Mes jeux</h2><div class="jeux">${enCours.map(carteJeu).join("") || '<div class="vide">Aucune partie pour l\'instant.</div>'}</div>`;
+
+  const fins = jeux.filter(j => j.termine).sort((a, b) => b.termine.localeCompare(a.termine));
+  if (fins.length) h += `<h2>Terminés</h2><div class="termines">${fins.map(j => `<button class="termine" data-cle="${esc(j.cle)}">
+      <div class="jaq" style="background-image:url('${j.jaquette || ""}')"><span class="ok">✓</span></div>
+      <div class="t">${esc(j.titre)}</div><div class="d">${new Date(j.termine).toLocaleDateString("fr-FR", {day: "numeric", month: "short", year: "numeric"})} · ${duree(j.secondes, true)}</div></button>`).join("")}</div>`;
+
+  const maxH = Math.max(...heures, 1);
+  h += `<h2>Quand je joue</h2><div class="carte"><div class="sous">Partie moyenne ${duree(moyenne)} · plus longue ${duree(plusLongue)}</div>
+    <div class="heures">${heures.map((v, i) => `<i title="${i} h" style="opacity:${(0.12 + 0.88 * v / maxH).toFixed(2)}"></i>`).join("")}</div>
+    <div class="echelle"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>23 h</span></div></div>`;
+
+  const recentes = sessions.slice(-12).reverse();
+  h += `<h2>Dernières parties</h2><div class="carte sessions">${recentes.map(s => {
+      const j = parCle[s.cle.toLowerCase()];
+      return `<div class="s"><span>${esc(j?.titre || s.cle)}</span><span>${s.debut.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"})} · ${duree((s.fin - s.debut) / 1000)}</span></div>`;
+    }).join("") || '<div class="vide">Rien encore.</div>'}</div>
+  <div class="pied">Parties suivies depuis le ${sessions[0] ? sessions[0].debut.toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"}) : "—"}. Les totaux par jeu comptent aussi le temps d'avant.</div>`;
+
+  $("#tableau").innerHTML = h;
+  $("#verrouiller").onclick = () => { localStorage.removeItem(CLE_MDP); location.reload(); };
+  document.querySelectorAll(".onglets button").forEach(b => b.onclick = () => { periode = b.dataset.p; document.querySelectorAll(".onglets button").forEach(x => x.classList.toggle("actif", x === b)); graphique(); });
+  document.querySelectorAll("[data-cle]").forEach(b => b.onclick = () => fiche(b.dataset.cle));
+  graphique();
+}
+
+function carteJeu(j) {
+  const p = j.hltb && !j.termine ? Math.min(1, j.secondes / j.hltb) : null;
+  const derniere = j.derniere ? new Date(j.derniere) : null;
+  const quand = derniere ? relatif(derniere) : "";
+  return `<button class="carte jeu" data-cle="${esc(j.cle)}">
+    <div class="jaq" style="background-image:url('${j.jaquette || ""}')">${j.termine ? '<span class="ok">✓</span>' : ""}</div>
+    <div class="corps"><div class="nom">${esc(j.titre)}</div>
+      <div class="meta">${[j.parties ? j.parties + " partie" + (j.parties > 1 ? "s" : "") : "", quand].filter(Boolean).join(" · ")}</div>
+      ${j.termine ? `<div class="meta" style="color:var(--vert);font-weight:600">✓ Terminé</div>` : p != null ? `<div class="prog"><i style="width:${(p * 100).toFixed(1)}%"></i></div>` : ""}</div>
+    <div class="temps">${duree(j.secondes, true)}${p != null ? `<small>sur ~${duree(j.hltb, true)}</small>` : ""}</div></button>`;
+}
+function relatif(d) {
+  const n = Math.round((debutJour(new Date()) - debutJour(d)) / 864e5);
+  return n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : n < 7 ? "il y a " + n + " jours" : d.toLocaleDateString("fr-FR", {day: "numeric", month: "short"});
+}
+
+function graphique() {
+  const g = $("#graph"), info = $("#infoGraph"), auj = debutJour(new Date());
+  let barres = [];
+  if (periode === "s") {
+    const l0 = lundi(new Date());
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(l0); d.setDate(l0.getDate() - 7 * i); const f = new Date(d); f.setDate(d.getDate() + 7);
+      barres.push({sec: somme(d, f), lib: d.getDate() + "/" + (d.getMonth() + 1), titre: "Semaine du " + d.toLocaleDateString("fr-FR", {day: "numeric", month: "long"}), auj: i === 0, debut: d, fin: f});
+    }
+  } else {
+    const n = +periode;
+    for (let i = n - 1; i >= 0; i--) {
+      const d = new Date(auj); d.setDate(auj.getDate() - i); const f = new Date(d); f.setDate(d.getDate() + 1);
+      const lib = n <= 7 ? d.toLocaleDateString("fr-FR", {weekday: "short"}).replace(".", "") : (i % 5 === 0 ? String(d.getDate()) : "");
+      barres.push({sec: secJour(d), lib, titre: d.toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "long"}), auj: i === 0, debut: d, fin: f});
+    }
+  }
+  const max = Math.max(...barres.map(b => b.sec), 1800);
+  const moy = barres.reduce((a, b) => a + b.sec, 0) / barres.length;
+  g.innerHTML = barres.map((b, i) => `<div class="barre ${b.sec < 60 ? "vide" : ""} ${b.auj ? "auj" : ""}" data-i="${i}"><i style="height:0"></i><b>${b.lib}</b></div>`).join("")
+    + (moy > 0 ? `<div class="moyenne" style="bottom:${(moy / max * 100).toFixed(1)}%"><span>moy. ${duree(moy)}</span></div>` : "");
+  requestAnimationFrame(() => g.querySelectorAll(".barre i").forEach((el, i) => el.style.height = Math.max(2, barres[i].sec / max * 100) + "%"));
+  const montrer = i => {
+    const b = barres[i];
+    g.querySelectorAll(".barre").forEach((el, k) => el.classList.toggle("choisie", k === i));
+    const parJeu = {};
+    for (let d = new Date(b.debut); d < b.fin; d.setDate(d.getDate() + 1)) for (const [c, s] of Object.entries(jours[jourCle(d)]?.jeux || {})) parJeu[c] = (parJeu[c] || 0) + s;
+    const top = Object.entries(parJeu).sort((a, c) => c[1] - a[1]).slice(0, 3).map(([c, s]) => esc(parCle[c.toLowerCase()]?.titre || c) + " " + duree(s, true));
+    info.innerHTML = `<b style="color:var(--texte)">${b.titre[0].toUpperCase() + b.titre.slice(1)}</b> · ${duree(b.sec)}${top.length ? "<br>" + top.join(" · ") : ""}`;
+  };
+  g.querySelectorAll(".barre").forEach(el => el.onclick = () => montrer(+el.dataset.i));
+  montrer(barres.length - 1);
+}
+
+function fiche(cle) {
+  const j = parCle[cle.toLowerCase()]; if (!j) return;
+  const ses = sessions.filter(s => s.cle.toLowerCase() === cle.toLowerCase());
+  const suivi = ses.reduce((a, s) => a + (s.fin - s.debut) / 1000, 0);
+  const premier = ses[0]?.debut;
+  const parJour = {}; ses.forEach(s => { const k = jourCle(s.debut); parJour[k] = (parJour[k] || 0) + (s.fin - s.debut) / 1000; });
+  const meilleur = Object.entries(parJour).sort((a, b) => b[1] - a[1])[0];
+  const p = j.hltb && !j.termine ? Math.min(1, j.secondes / j.hltb) : null;
+  $("#feuille").innerHTML = `<div class="heros" style="background-image:url('${j.fond || j.jaquette || ""}')"><button class="fermer" id="fermer">✕</button></div>
+    <div class="contenu">
+      <h3>${esc(j.titre)}</h3>
+      <div class="sous">${[j.plateforme, (j.genres || []).slice(0, 3).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>
+      ${j.termine ? `<div style="margin-top:10px"><span class="badge">✓ Terminé le ${new Date(j.termine).toLocaleDateString("fr-FR", {day: "numeric", month: "long", year: "numeric"})}</span></div>` : ""}
+      <div class="tuiles">
+        <div class="carte tuile"><div class="lib">Temps de jeu</div><div class="val">${duree(j.secondes)}</div>${j.hltb ? `<div class="delta">Histoire : ~${duree(j.hltb, true)} (HowLongToBeat)</div>` : ""}</div>
+        <div class="carte tuile"><div class="lib">Parties</div><div class="val">${j.parties || ses.length}</div>${ses.length ? `<div class="delta">en moyenne ${duree(suivi / ses.length)}</div>` : ""}</div>
+        ${premier ? `<div class="carte tuile"><div class="lib">Commencé</div><div class="val" style="font-size:20px">${premier.toLocaleDateString("fr-FR", {day: "numeric", month: "short"})}</div><div class="delta">dans le suivi</div></div>` : ""}
+        ${meilleur ? `<div class="carte tuile"><div class="lib">Plus grosse journée</div><div class="val" style="font-size:20px">${duree(meilleur[1], true)}</div><div class="delta">${new Date(meilleur[0]).toLocaleDateString("fr-FR", {weekday: "long", day: "numeric", month: "short"})}</div></div>` : ""}
+      </div>
+      ${p != null ? `<div class="prog" style="height:8px;margin-top:16px"><i style="width:${(p * 100).toFixed(1)}%"></i></div><div class="sous" style="margin-top:6px">${Math.round(p * 100)} % de la durée moyenne de l'histoire</div>` : ""}
+      <h2>Parties</h2><div class="carte sessions">${ses.slice().reverse().slice(0, 30).map(s => `<div class="s"><span>${s.debut.toLocaleDateString("fr-FR", {weekday: "short", day: "numeric", month: "short"})} à ${s.debut.toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"})}</span><span>${duree((s.fin - s.debut) / 1000)}</span></div>`).join("") || '<div class="vide">Pas de partie dans le suivi (temps d\'avant le 1er décembre).</div>'}</div>
+    </div>`;
+  $("#fiche").classList.add("ouverte"); document.body.style.overflow = "hidden";
+  $("#fermer").onclick = fermerFiche;
+}
+function fermerFiche() { $("#fiche").classList.remove("ouverte"); document.body.style.overflow = ""; }
+$("#fiche").addEventListener("click", e => { if (e.target.id === "fiche") fermerFiche(); });
+
+// Ouverture directe si le mot de passe est retenu ; données relues au retour dans l'app.
+const retenu = localStorage.getItem(CLE_MDP);
+if (retenu) ouvrir(retenu, true);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && D && localStorage.getItem(CLE_MDP)) ouvrir(localStorage.getItem(CLE_MDP), true); });
+</script>
+</body>
+</html>
