@@ -294,6 +294,8 @@ function serieActuelle() {
   return n;
 }
 const titre = c => parCle[c]?.titre || c;
+// Fond CSS d'une jaquette ; vieux jeux Steam sans jaquette verticale : l'en-tête horizontal en dessous, en secours.
+const img = u => !u ? "" : u.includes("library_600x900") ? `url('${u}'),url('${u.replace("library_600x900.jpg", "header.jpg")}')` : `url('${u}')`;
 const teinte = c => couleur[c] || "var(--autres)";
 
 // ---------- Jeux terminés : envoi au PC, mis en attente hors de la maison ----------
@@ -357,7 +359,7 @@ function brancherVerrou() { const v = $("#verrouiller"); if (v) v.onclick = () =
 function ligneJeu(c, sec, sousTitre, max) {
   const j = parCle[c] || {titre: c};
   return `<button class="carte jeu" data-cle="${esc(c)}">
-    <div class="jaq" style="background-image:url('${j.jaquette || ""}')">${j.termine ? '<span class="ok">✓</span>' : ""}</div>
+    <div class="jaq" style="background-image:${img(j.jaquette)}">${j.termine ? '<span class="ok">✓</span>' : ""}</div>
     <div class="corps"><div class="nom">${esc(j.titre)}</div>
       <div class="meta">${sousTitre || ""}</div>
       ${max ? `<div class="prog"><i style="width:${(sec / max * 100).toFixed(1)}%;background:${teinte(c)}"></i></div>` : ""}</div>
@@ -532,13 +534,13 @@ function bilan() {
       <div class="stats"><div><b>${joues}</b><span>jour${joues > 1 ? "s" : ""} joué${joues > 1 ? "s" : ""}</span></div><div><b>${ses.length}</b><span>partie${ses.length > 1 ? "s" : ""}</span></div><div><b>${finis.length}</b><span>terminé${finis.length > 1 ? "s" : ""}</span></div></div></div>`;
     if (ord.length) {
       const [c, s] = ord[0], j = parCle[c] || {};
-      h += `<button class="jeu-star" data-cle="${esc(c)}" style="background-image:url('${j.fond || j.jaquette || ""}')"><div class="c">
+      h += `<button class="jeu-star" data-cle="${esc(c)}" style="background-image:${img(j.fond || j.jaquette)}"><div class="c">
         <div class="sur">${B.mois == null ? "Ton jeu de l'année" : "Ton jeu du mois"}</div><div class="n">${esc(j.titre || c)}</div>
         <div class="d">${duree(s)} · ${Math.round(s / total * 100)} % de ton temps${j.termine ? " · ✓ terminé" : ""}</div></div></button>`;
     }
     if (ord.length > 1) h += `<h2>Ton top</h2><div class="jeux top">${ord.slice(0, 5).map(([c, s], i) => ligneJeu(c, s, Math.round(s / total * 100) + " % du temps" + (parCle[c]?.termine ? " · ✓ terminé" : ""), ord[0][1]).replace('<div class="jaq"', `<div class="rang">${i + 1}</div><div class="jaq"`)).join("")}</div>`;
     if (finis.length) h += `<h2>Terminés ${B.mois == null ? "cette année" : "ce mois-ci"} 🏆</h2><div class="termines">${finis.map(j => `<button class="termine" data-cle="${esc(j.cle)}">
-        <div class="jaq" style="background-image:url('${j.jaquette || ""}')"><span class="ok">✓</span></div>
+        <div class="jaq" style="background-image:${img(j.jaquette)}"><span class="ok">✓</span></div>
         <div class="t">${esc(j.titre)}</div><div class="d">${fr(dateLocale(j.termine), {day: "numeric", month: "short"})} · ${duree(j.total, true)}</div></button>`).join("")}</div>`;
     const faits = [];
     if (longue) faits.push(["⏱️", duree(longue.sec), "plus longue partie · " + titre(longue.cle) + ", " + fr(longue.debut, {day: "numeric", month: "short"})]);
@@ -589,7 +591,7 @@ function fiche(cle) {
   const pm = {}; ses.forEach(s => { const k = s.debut.getFullYear() + "-" + s.debut.getMonth(); pm[k] = (pm[k] || 0) + s.sec; });
   const mois = Object.entries(pm).slice(-12), mxm = Math.max(1, ...mois.map(x => x[1]));
   const att = lireAttente()[cle];
-  $("#feuille").innerHTML = `<div class="heros" style="background-image:url('${j.fond || j.jaquette || ""}')"><button class="fermer" id="fermer">✕</button></div>
+  $("#feuille").innerHTML = `<div class="heros" style="background-image:${img(j.fond || j.jaquette)}"><button class="fermer" id="fermer">✕</button></div>
     <div class="contenu">
       <h3>${esc(j.titre)}</h3>
       <div class="sous">${[j.plateforme, (j.genres || []).slice(0, 3).join(", ")].filter(Boolean).map(esc).join(" · ")}</div>
