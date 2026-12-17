@@ -172,6 +172,24 @@ input:focus{border-color:var(--accent)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + var(--barre-onglets) + 22px);transform:translate(-50%,20px);opacity:0;z-index:20;
   background:rgba(30,31,44,.95);border:1px solid var(--bord);border-radius:14px;padding:11px 16px;font-size:14px;max-width:88vw;text-align:center;transition:.25s;pointer-events:none}
 #toast.vu{opacity:1;transform:translate(-50%,0)}
+/* À faire (liste de souhaits) */
+.ajout{display:flex;gap:8px;margin-top:12px}
+.ajout input{flex:1}
+.ajout button{flex:none;padding:0 16px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#6f63e8);font-weight:600}
+.ajout button:disabled{opacity:.5}
+.resultats{margin-top:12px}
+.resultats .jeu .jaq{width:44px;height:58px}
+.plus{flex:none;width:38px;height:38px;border-radius:50%;background:var(--accent);font-size:22px;font-weight:700;display:grid;place-items:center;line-height:1}
+.plus.deja{background:var(--carte2);color:var(--vert);font-size:17px}
+.charge{display:flex;align-items:center;gap:10px;color:var(--doux);font-size:14px;padding:10px 2px}
+.charge i{width:16px;height:16px;border-radius:50%;border:2px solid var(--carte2);border-top-color:var(--accent2);animation:tourne .8s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:rgba(255,207,107,.15);color:#ffcf6b;margin-left:6px;vertical-align:1px}
+.badge.vert{background:rgba(61,220,110,.14);color:var(--vert)}
+.liens{display:flex;gap:10px;margin-top:14px}
+.liens a{flex:1;text-align:center;padding:12px;border-radius:14px;background:var(--carte2);border:1px solid var(--bord);color:var(--texte);text-decoration:none;font-size:15px}
+.btn-retirer{width:100%;margin-top:12px;border-radius:14px;padding:14px;font-weight:600;font-size:16px;background:rgba(255,123,138,.12);color:#ff7b8a;border:1px solid rgba(255,123,138,.25)}
+.plateformes{font-size:14px;color:var(--doux);margin-top:14px;line-height:1.5}
 @media (min-width:600px){.faits{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -193,13 +211,14 @@ input:focus{border-color:var(--accent)}
 <nav class="onglets-bas" id="ongletsBas" hidden><div>
   <button data-o="activite"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4" height="9" rx="1.5"/><rect x="10" y="6" width="4" height="15" rx="1.5"/><rect x="17" y="9" width="4" height="12" rx="1.5"/></svg>Activité</button>
   <button data-o="jeux"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>Mes jeux</button>
+  <button data-o="afaire"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h12a2 2 0 0 1 2 2v18l-8-4.5L4 22V4a2 2 0 0 1 2-2z"/></svg>À faire</button>
   <button data-o="bilan"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.2 6.8.7-5.1 4.6 1.5 6.7L12 16.8 5.9 20.2l1.5-6.7L2.3 8.9l6.8-.7z"/></svg>Bilan</button>
 </div></nav>
 <div id="fiche"><div class="feuille" id="feuille"></div></div>
 <div id="toast"></div>
 <script>
 "use strict";
-const CLE_MDP = "temps-de-jeu-mdp", CLE_ATTENTE = "temps-de-jeu-attente";
+const CLE_MDP = "temps-de-jeu-mdp", CLE_ATTENTE = "temps-de-jeu-attente", CLE_SOUHAITS = "temps-de-jeu-souhaits-attente";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -229,7 +248,7 @@ async function ouvrir(mdp, memoriser) {
     D = await dechiffrer(mdp);
     if (memoriser) localStorage.setItem(CLE_MDP, mdp);
     $("#verrou").hidden = true; $("#tableau").hidden = false; $("#ongletsBas").hidden = false;
-    preparer(); afficher(); envoyerAttente();
+    preparer(); afficher(); envoyerAttente(); envoyerSouhaits();
   } catch (e) {
     localStorage.removeItem(CLE_MDP);
     $("#verrou").hidden = false; $("#tableau").hidden = true; $("#ongletsBas").hidden = true;
@@ -258,7 +277,7 @@ function jourDe(k) { return jours[k] ??= {sec: 0, jeux: {}, h: Array.from({lengt
 function preparer() {
   jeux = D.jeux.slice(); parCle = {};
   jeux.forEach(j => { j.cle = j.cle.toLowerCase(); parCle[j.cle] = j; j.total = Math.max(j.secondes || 0, j.steam || 0); });
-  appliquerAttente();
+  appliquerAttente(); preparerSouhaits();
   sessions = D.sessions.map(s => ({cle: s.cle.toLowerCase(), debut: new Date(s.debut), fin: new Date(s.fin)})).filter(s => s.fin > s.debut);
   sessions.sort((a, b) => a.debut - b.debut);
   for (const k in jours) delete jours[k];
@@ -344,7 +363,7 @@ function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("v
 function afficher() {
   localStorage.setItem("tdj-onglet", onglet);
   $$(".onglets-bas button").forEach(b => b.classList.toggle("actif", b.dataset.o === onglet));
-  ({activite: activite, jeux: mesJeux, bilan: bilan})[onglet]();
+  ({activite: activite, jeux: mesJeux, afaire: aFaire, bilan: bilan}[onglet] || activite)();
   $$("#tableau [data-cle]").forEach(b => b.onclick = () => fiche(b.dataset.cle));
 }
 $$(".onglets-bas button").forEach(b => b.onclick = () => { if (onglet !== b.dataset.o) { onglet = b.dataset.o; afficher(); scrollTo(0, 0); } });
@@ -491,6 +510,170 @@ function relatif(d) {
   return n <= 0 ? "aujourd'hui" : n === 1 ? "hier" : n < 7 ? "il y a " + n + " jours" : fr(d, {day: "numeric", month: "short", year: d.getFullYear() === new Date().getFullYear() ? undefined : "numeric"});
 }
 
+// ----- À faire (liste de souhaits, 17/12) -----
+// Les jeux sont cherchés sur HowLongToBeat par le PC (la page ne peut pas l'interroger elle-même) : à la maison
+// seulement. Ajouts et retraits faits ailleurs sont gardés sur le téléphone et envoyés au PC au retour.
+const S = {tri: "ajout", texte: "", resultats: null, cherche: false, erreur: null};
+let souhaits = [];
+const lireSA = () => { try { return JSON.parse(localStorage.getItem(CLE_SOUHAITS) || "[]"); } catch { return []; } };
+const ecrireSA = a => localStorage.setItem(CLE_SOUHAITS, JSON.stringify(a));
+const memeSouhait = (s, o) => (o.ref && s.ref === o.ref) || (o.id && s.hltb === o.id) || (o.cle && s.cle === o.cle);
+function preparerSouhaits() {
+  const pub = D.souhaits || [];
+  // Une opération reçue par le PC est oubliée dès que les données publiées sont plus récentes que sa réception
+  // (la publication suit toujours la modification) ; au bout de 10 min, il suffit que l'état publié soit le bon.
+  const maj = new Date(D.maj).getTime();
+  let ops = lireSA().filter(o => !(o.envoye && (maj >= (o.recuLe || 0) - 2000
+    || (Date.now() - (o.recuLe || 0) > 6e5 && (o.op === "ajout") === pub.some(s => memeSouhait(s, o))))));
+  ecrireSA(ops);
+  souhaits = pub.map(s => ({...s}));
+  for (const o of ops) {
+    if (o.op === "ajout" && !souhaits.some(s => memeSouhait(s, o)))
+      souhaits.push({...o.item, ref: o.ref, cle: o.item?.cle || (o.id ? "hltb-" + o.id : "souhait-" + o.ref), hltb: o.id || o.item?.hltb || 0, ajoute: o.item?.ajoute || o.date, attente: !o.envoye});
+    if (o.op === "retrait") souhaits = souhaits.filter(s => !memeSouhait(s, o));
+  }
+  // Jeu de la liste déjà lancé (même titre que dans « Mes jeux ») : signalé, pas retiré d'office.
+  const parTitre = {}; jeux.forEach(j => parTitre[normTitre(j.titre)] = j);
+  souhaits.forEach(s => s.joue = parTitre[normTitre(s.titre)] || null);
+}
+const normTitre = t => sansAccents(String(t || "")).replace(/[™®©]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+async function appelPc(chemin, params, attente) {
+  if (!D.pc) return null;
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), attente * 1000);
+  try {
+    const r = await fetch(D.pc + chemin + "?" + new URLSearchParams(params), {cache: "no-store", signal: ctl.signal});
+    return r.ok ? await r.json() : {ok: false, erreur: "réponse " + r.status};
+  } catch { return null; } finally { clearTimeout(t); }
+}
+let envoiSouhaits = false;
+async function envoyerSouhaits() {
+  if (envoiSouhaits) return; envoiSouhaits = true;
+  try {
+    let fait = 0;
+    for (const o of lireSA()) {
+      if (o.envoye) continue;
+      const r = o.op === "ajout"
+        ? await appelPc("/souhait-ajouter", o.id ? {id: o.id, ref: o.ref} : {texte: o.item.titre, ref: o.ref}, 60)
+        : await appelPc("/souhait-retirer", {cle: o.ref || o.cle}, 30);
+      if (!r) break;                      // PC injoignable : on réessaiera plus tard
+      if (!r.ok) continue;
+      const a = lireSA(), x = a.find(y => y.ref === o.ref && y.op === o.op && y.cle === o.cle);
+      if (x) { x.envoye = true; x.recuLe = Date.now(); if (o.op === "ajout" && r.souhait) { x.item = {...x.item, ...r.souhait, jaquette: r.souhait.jaquette || x.item.jaquette}; x.id = r.souhait.hltb || x.id; } ecrireSA(a); }
+      fait++;
+    }
+    if (fait) { preparerSouhaits(); if (onglet === "afaire") listeSouhaits(); }
+  } finally { envoiSouhaits = false; }
+}
+const nouvelleRef = () => "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function ajouterSouhait(item, id) {
+  const a = lireSA(), ref = nouvelleRef();
+  a.push({op: "ajout", ref, id: id || 0, item: {...item, ajoute: jourCle(new Date())}, date: jourCle(new Date()), envoye: false});
+  ecrireSA(a); preparerSouhaits();
+  if (navigator.vibrate) navigator.vibrate([15, 30, 15]);
+  toast("« " + item.titre + " » ajouté à ta liste");
+  dessinerResultats(); listeSouhaits(); envoyerSouhaits();
+}
+function retirerSouhait(cle) {
+  const s = souhaits.find(x => x.cle === cle); if (!s) return;
+  let a = lireSA();
+  // L'ajout encore dans la file est retiré de la file ; s'il n'est jamais parti au PC, il n'y a rien d'autre à faire.
+  const ajout = a.find(o => o.op === "ajout" && memeSouhait(s, o));
+  if (ajout) a = a.filter(o => o !== ajout);
+  const local = ajout && !ajout.envoye;
+  if (!local) a.push({op: "retrait", cle: s.cle, ref: s.ref || null, envoye: false});
+  ecrireSA(a); preparerSouhaits(); fermerFiche();
+  toast("« " + s.titre + " » retiré de ta liste");
+  listeSouhaits(); if (!local) envoyerSouhaits();
+}
+async function chercherSouhait(texte) {
+  S.texte = texte; S.cherche = true; S.erreur = null; S.resultats = null; dessinerResultats();
+  const r = await appelPc("/souhait-chercher", {texte}, 45);
+  S.cherche = false;
+  if (!r) S.erreur = "pc";
+  else if (!r.ok) S.erreur = r.erreur || "erreur";
+  else S.resultats = r.resultats || [];
+  dessinerResultats();
+}
+function aFaire() {
+  if (!$("#listeSouhaits")) {
+    $("#tableau").innerHTML = `${enTete("À faire", "Les jeux qui t'attendent")}
+      <form class="ajout" id="formSouhait"><input id="texteSouhait" type="search" placeholder="Ajouter un jeu…" autocomplete="off" enterkeyhint="search" value="${esc(S.texte)}"><button type="submit">Chercher</button></form>
+      <div class="resultats" id="resultats"></div>
+      <div class="ligne" style="margin-top:18px"><div class="sous" id="compteSouhaits"></div></div>
+      <div class="filtres" id="trisSouhaits" style="margin-bottom:10px">${[["ajout", "Ajout récent"], ["court", "Plus courts"], ["long", "Plus longs"], ["az", "A → Z"]].map(([k, l]) => `<button data-st="${k}" class="${S.tri === k ? "actif" : ""}">${l}</button>`).join("")}</div>
+      <div class="jeux" id="listeSouhaits"></div>`;
+    brancherVerrou();
+    $("#formSouhait").onsubmit = e => { e.preventDefault(); const t = $("#texteSouhait").value.trim(); if (t.length >= 2) { $("#texteSouhait").blur(); chercherSouhait(t); } };
+    $("#texteSouhait").oninput = e => { if (!e.target.value.trim()) { S.texte = ""; S.resultats = null; S.erreur = null; dessinerResultats(); } };
+    $$("[data-st]").forEach(b => b.onclick = () => { S.tri = b.dataset.st; $$("[data-st]").forEach(x => x.classList.toggle("actif", x === b)); listeSouhaits(); });
+  }
+  dessinerResultats(); listeSouhaits();
+}
+const dureeHltb = sec => sec > 0 ? "~" + (sec >= 3 * 3600 ? Math.round(sec / 3600) + " h" : duree(sec, true)) : "—";
+function dessinerResultats() {
+  const z = $("#resultats"); if (!z) return;
+  if (S.cherche) { z.innerHTML = `<div class="charge"><i></i>Recherche de « ${esc(S.texte)} » sur HowLongToBeat…</div>`; return; }
+  if (S.erreur) {
+    z.innerHTML = `<div class="carte vide">${S.erreur === "pc" ? "Le PC ne répond pas : la recherche ne marche qu'à la maison." : "Recherche impossible : " + esc(S.erreur)}
+      <button class="bouton" id="ajoutTexte" style="margin-top:12px;font-size:15px;padding:12px">Ajouter « ${esc(S.texte)} » quand même</button>
+      <div class="sous" style="margin-top:8px">Le PC le cherchera dès que tu seras à la maison.</div></div>`;
+    $("#ajoutTexte").onclick = () => { ajouterSouhait({titre: S.texte}, 0); S.erreur = null; S.texte = ""; $("#texteSouhait").value = ""; dessinerResultats(); };
+    return;
+  }
+  if (!S.resultats) { z.innerHTML = ""; return; }
+  if (!S.resultats.length) { z.innerHTML = `<div class="carte vide">Aucun jeu trouvé pour « ${esc(S.texte)} ».</div>`; return; }
+  z.innerHTML = `<div class="sous" style="margin:2px 2px 8px">Résultats HowLongToBeat · touche + pour ajouter</div><div class="jeux">${S.resultats.map((r, i) => {
+    const deja = souhaits.some(s => s.hltb === r.id);
+    return `<div class="carte jeu"><div class="jaq" style="background-image:${img(r.image)}"></div>
+      <div class="corps"><div class="nom">${esc(r.titre)}</div><div class="meta">${[r.annee || null, r.secondes ? dureeHltb(r.secondes) + " d'histoire" : null].filter(Boolean).join(" · ")}</div></div>
+      <button class="plus ${deja ? "deja" : ""}" data-r="${i}" aria-label="Ajouter">${deja ? "✓" : "+"}</button></div>`;
+  }).join("")}</div><button class="pastille" id="fermerResultats" style="margin-top:10px">Fermer les résultats</button>`;
+  $$("#resultats [data-r]").forEach(b => b.onclick = () => {
+    const r = S.resultats[+b.dataset.r]; if (souhaits.some(s => s.hltb === r.id)) return;
+    ajouterSouhait({titre: r.titre, annee: r.annee, secondes: r.secondes, jaquette: r.image, plateformes: r.plateformes, hltb: r.id}, r.id);
+  });
+  $("#fermerResultats").onclick = () => { S.resultats = null; S.texte = ""; $("#texteSouhait").value = ""; dessinerResultats(); };
+}
+function listeSouhaits() {
+  const z = $("#listeSouhaits"); if (!z) return;
+  const l = souhaits.slice();
+  if (S.tri === "ajout") l.sort((a, b) => String(b.ajoute || "").localeCompare(String(a.ajoute || "")));
+  if (S.tri === "court") l.sort((a, b) => (a.secondes || 1e12) - (b.secondes || 1e12));
+  if (S.tri === "long") l.sort((a, b) => (b.secondes || 0) - (a.secondes || 0));
+  if (S.tri === "az") l.sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
+  const total = l.reduce((a, s) => a + (s.secondes || 0), 0);
+  $("#trisSouhaits").hidden = l.length < 2;
+  $("#compteSouhaits").textContent = l.length ? l.length + " jeu" + (l.length > 1 ? "x" : "") + (total ? " · environ " + Math.round(total / 3600) + " h d'histoire en tout" : "") : "";
+  z.innerHTML = l.map(s => `<button class="carte jeu" data-souhait="${esc(s.cle)}">
+      <div class="jaq" style="background-image:${img(s.jaquette)}"></div>
+      <div class="corps"><div class="nom">${esc(s.titre)}${s.attente ? '<span class="badge">en attente</span>' : ""}${s.joue ? '<span class="badge vert">commencé</span>' : ""}</div>
+        <div class="meta">${[(s.genres || []).slice(0, 2).join(", "), s.annee || null].filter(Boolean).map(esc).join(" · ") || (s.hltb ? "" : "Fiche cherchée par le PC à ton retour")}</div></div>
+      <div class="t">${dureeHltb(s.secondes)}${s.secondes ? "<small>histoire</small>" : ""}</div></button>`).join("")
+    || `<div class="carte vide">Ta liste est vide. Cherche un jeu ci-dessus pour l'ajouter, avec sa jaquette, son genre et la durée de son histoire.</div>`;
+  $$("#listeSouhaits [data-souhait]").forEach(b => b.onclick = () => ficheSouhait(b.dataset.souhait));
+}
+function ficheSouhait(cle) {
+  const s = souhaits.find(x => x.cle === cle); if (!s) return;
+  const fond = s.steam ? `url('https://cdn.cloudflare.steamstatic.com/steam/apps/${s.steam}/library_hero.jpg'),${img(s.jaquette) || "none"}` : img(s.jaquette);
+  $("#feuille").innerHTML = `<div class="heros" style="background-image:${fond}"><button class="fermer" id="fermer">✕</button></div>
+    <div class="contenu">
+      <h3>${esc(s.titre)}</h3>
+      <div class="sous">${[(s.genres || []).slice(0, 4).join(", "), s.annee || null].filter(Boolean).map(esc).join(" · ")}</div>
+      ${s.attente ? `<div class="attente">En attente : sera envoyé au PC dès que tu seras à la maison.</div>` : ""}
+      <div class="tuiles">
+        <div class="carte tuile"><div class="lib">Histoire principale</div><div class="val">${dureeHltb(s.secondes)}</div><div class="delta">${s.secondes ? "moyenne HowLongToBeat" : s.hltb ? "pas de durée connue" : "fiche pas encore trouvée"}</div></div>
+        <div class="carte tuile"><div class="lib">Dans ta liste depuis</div><div class="val" style="font-size:19px">${s.ajoute ? fr(dateLocale(s.ajoute), {day: "numeric", month: "short", year: "numeric"}) : "—"}</div></div>
+        ${s.joue ? `<div class="carte tuile" style="grid-column:1/-1"><div class="lib">Déjà commencé</div><div class="val" style="font-size:19px">${duree(s.joue.total || 0)}${s.joue.termine ? " · ✓ terminé" : ""}</div><div class="delta">dans « Mes jeux »</div></div>` : ""}
+      </div>
+      ${s.plateformes ? `<div class="plateformes">Sur ${esc(s.plateformes)}</div>` : ""}
+      <div class="liens">${s.hltb ? `<a href="https://howlongtobeat.com/game/${s.hltb}" target="_blank" rel="noopener">HowLongToBeat</a>` : ""}${s.steam ? `<a href="https://store.steampowered.com/app/${s.steam}/" target="_blank" rel="noopener">Steam</a>` : ""}</div>
+      <button class="btn-retirer" id="btnRetirer">Retirer de ma liste</button>
+    </div>`;
+  $("#fiche").classList.add("ouverte"); document.body.style.overflow = "hidden";
+  $("#fermer").onclick = fermerFiche;
+  $("#btnRetirer").onclick = () => retirerSouhait(cle);
+}
+
 // ----- Bilan (année ou mois, façon rétrospective) -----
 const MOIS = [...Array(12)].map((_, i) => fr(new Date(2026, i, 1), {month: "long"}));
 function bilan() {
@@ -623,6 +806,8 @@ if (["localhost", "127.0.0.1"].includes(location.hostname)) fetch("donnees-clair
 const retenu = localStorage.getItem(CLE_MDP);
 if (retenu) ouvrir(retenu, true);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && D && localStorage.getItem(CLE_MDP)) ouvrir(localStorage.getItem(CLE_MDP), true); });
+// Envoi des ajouts / retraits en attente quand le téléphone retrouve le réseau.
+addEventListener("online", () => { if (D) envoyerSouhaits(); });
 </script>
 </body>
 </html>
