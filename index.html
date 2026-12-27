@@ -32,6 +32,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .pastille{background:var(--carte2);border:1px solid var(--bord);border-radius:999px;padding:7px 13px;font-size:14px;color:var(--doux)}
 .carte{background:var(--carte);border:1px solid var(--bord);border-radius:var(--r);padding:16px}
 .vide{color:var(--doux);font-size:14px;padding:6px 2px}
+.carte.vide{padding:16px}
+.carte.vide .bouton{color:#fff}
 .pied{color:var(--pale);font-size:12px;text-align:center;margin-top:28px}
 /* Verrou */
 #verrou{min-height:88vh;display:flex;flex-direction:column;justify-content:center;gap:18px}
@@ -614,9 +616,9 @@ function dessinerResultats() {
   const z = $("#resultats"); if (!z) return;
   if (S.cherche) { z.innerHTML = `<div class="charge"><i></i>Recherche de « ${esc(S.texte)} » sur HowLongToBeat…</div>`; return; }
   if (S.erreur) {
-    z.innerHTML = `<div class="carte vide">${S.erreur === "pc" ? "Le PC ne répond pas : la recherche ne marche qu'à la maison." : "Recherche impossible : " + esc(S.erreur)}
+    z.innerHTML = `<div class="carte vide">${S.erreur === "pc" ? "Le PC ne répond pas. Il est peut-être éteint, ou tu n'es pas à la maison." : "Recherche impossible : " + esc(S.erreur)}
       <button class="bouton" id="ajoutTexte" style="margin-top:12px;font-size:15px;padding:12px">Ajouter « ${esc(S.texte)} » quand même</button>
-      <div class="sous" style="margin-top:8px">Le PC le cherchera dès que tu seras à la maison.</div></div>`;
+      <div class="sous" style="margin-top:8px">Le PC cherchera sa fiche dès qu'il répondra.</div></div>`;
     $("#ajoutTexte").onclick = () => { ajouterSouhait({titre: S.texte}, 0); S.erreur = null; S.texte = ""; $("#texteSouhait").value = ""; dessinerResultats(); };
     return;
   }
@@ -647,7 +649,7 @@ function listeSouhaits() {
   z.innerHTML = l.map(s => `<button class="carte jeu" data-souhait="${esc(s.cle)}">
       <div class="jaq" style="background-image:${img(s.jaquette)}"></div>
       <div class="corps"><div class="nom">${esc(s.titre)}${s.attente ? '<span class="badge">en attente</span>' : ""}${s.joue ? '<span class="badge vert">commencé</span>' : ""}</div>
-        <div class="meta">${[(s.genres || []).slice(0, 2).join(", "), s.annee || null].filter(Boolean).map(esc).join(" · ") || (s.hltb ? "" : "Fiche cherchée par le PC à ton retour")}</div></div>
+        <div class="meta">${[(s.genres || []).slice(0, 2).join(", "), s.annee || null].filter(Boolean).map(esc).join(" · ") || (s.hltb ? "" : "Fiche cherchée dès que le PC répondra")}</div></div>
       <div class="t">${dureeHltb(s.secondes)}${s.secondes ? "<small>histoire</small>" : ""}</div></button>`).join("")
     || `<div class="carte vide">Ta liste est vide. Cherche un jeu ci-dessus pour l'ajouter, avec sa jaquette, son genre et la durée de son histoire.</div>`;
   $$("#listeSouhaits [data-souhait]").forEach(b => b.onclick = () => ficheSouhait(b.dataset.souhait));
